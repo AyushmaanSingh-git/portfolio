@@ -4,6 +4,7 @@ import Lenis from 'lenis'
 import { PORTFOLIO, type ProjectItem } from './data/portfolio'
 import { synthRadio } from './utils/synthRadio'
 import { ScrollProgressBar } from './components/ScrollProgressBar'
+import { HorizontalReel } from './components/HorizontalReel'
 import { HeroScene } from './components/HeroScene'
 import { StorySection } from './components/StorySection'
 import { JourneySection } from './components/JourneySection'
@@ -16,6 +17,7 @@ import { ContactSection } from './components/ContactSection'
 import { FloatingDock } from './components/FloatingDock'
 import { ProjectModal, AskDrawer, ResumeModal } from './components/Overlays'
 import { MascotCompanion } from './components/MascotCompanion'
+import { SonyWx150Viewer } from './components/SonyWx150Viewer'
 
 export default function App() {
   const [isNight, setIsNight] = useState(true)
@@ -26,13 +28,13 @@ export default function App() {
   const [askOpen, setAskOpen] = useState(false)
   const [resumeOpen, setResumeOpen] = useState(false)
 
-  // Buttery inertia smooth scrolling across trackpad, mouse wheel & touch (Lenis)
+  // Buttery inertia smooth scrolling (drives the desktop horizontal reel effortlessly!)
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (prefersReduced) return
 
     const lenis = new Lenis({
-      duration: 1.05,
+      duration: 1.1,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
     })
@@ -50,9 +52,9 @@ export default function App() {
     }
   }, [])
 
-  // Track active section for bottom dock
+  // Track active section for mobile bottom dock
   useEffect(() => {
-    const ids = ['top', 'story', 'journey', 'work', 'experience', 'toolkit', 'process', 'off-clock', 'contact']
+    const ids = ['top', 'story', 'journey', 'work', 'experience', 'contact']
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -104,9 +106,24 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[#0d1026] text-[#f7f3e8]">
-        <ScrollProgressBar />
+        {/* Mobile top progress indicator */}
+        <div className="lg:hidden">
+          <ScrollProgressBar />
+        </div>
 
-        <main>
+        {/* DESKTOP (1024px+): True Original Left -> Right Concept A Cinema Reel + 3D WX150 + Mini-Car Scrubber */}
+        <HorizontalReel
+          isNight={isNight}
+          onToggleTheme={() => setIsNight((v) => !v)}
+          musicPlaying={musicPlaying}
+          onToggleMusic={handleToggleMusic}
+          onOpenAsk={() => setAskOpen(true)}
+          onOpenResume={() => setResumeOpen(true)}
+          onSelectProject={setSelectedProject}
+        />
+
+        {/* MOBILE / TABLET PORTRAIT (<1024px): Clean Vertical Scroll Fallback + Touch 3D WX150 */}
+        <main className="lg:hidden">
           <HeroScene
             isNight={isNight}
             onToggleTheme={() => setIsNight((v) => !v)}
@@ -122,20 +139,34 @@ export default function App() {
           <ServicesSection />
           <ToolkitGiftSection />
           <ProcessSection />
+          <section className="px-5 py-16">
+            <div className="mx-auto max-w-md text-center">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#ff8aa3]">
+                INTERACTIVE 3D · CCD
+              </p>
+              <h2 className="mt-2 font-display text-3xl font-bold text-[#f7f3e8]">
+                Sony DSC-WX150
+              </h2>
+              <div className="mt-4">
+                <SonyWx150Viewer isNight={isNight} />
+              </div>
+            </div>
+          </section>
           <CorkboardSection />
           <ContactSection onOpenResume={() => setResumeOpen(true)} />
         </main>
 
-        <MascotCompanion onOpenAsk={() => setAskOpen(true)} />
-
-        <FloatingDock
-          activeSection={activeSection}
-          onOpenAsk={() => setAskOpen(true)}
-          onOpenResume={() => setResumeOpen(true)}
-          showServiceCta={showServiceCta}
-          serviceCtaLabel={PORTFOLIO.services.barLabel}
-          serviceCtaButton={PORTFOLIO.services.barCta}
-        />
+        <div className="lg:hidden">
+          <MascotCompanion onOpenAsk={() => setAskOpen(true)} />
+          <FloatingDock
+            activeSection={activeSection}
+            onOpenAsk={() => setAskOpen(true)}
+            onOpenResume={() => setResumeOpen(true)}
+            showServiceCta={showServiceCta}
+            serviceCtaLabel={PORTFOLIO.services.barLabel}
+            serviceCtaButton={PORTFOLIO.services.barCta}
+          />
+        </div>
 
         <ProjectModal
           project={selectedProject}
