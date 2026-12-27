@@ -620,7 +620,57 @@ export const PORTFOLIO = {
           '[Best way to reach out]',
         ],
       },
+      {
+        id: 'tier-4',
+        badge: 'ARCHIVE // TEMPLATE',
+        badgeBg: '#1ea68f',
+        badgeText: '#0d1026',
+        title: '[Side Quests / Notes]',
+        turnaround: '2026+',
+        description: 'Extra slot for clubs, hackathons, coursework builds, or experiments you want linked.',
+        features: [
+          '[Club or community highlight]',
+          '[Hackathon or sprint entry]',
+          '[Favorite course project]',
+          '[Link to GitHub repo]',
+        ],
+      },
     ] satisfies ServiceTier[],
+  },
+
+  /** Real toolkit items pulled straight from Ayushmaan's GitHub README toolkit.svg */
+  toolkit: [
+    { abbr: 'C', name: 'C', color: '#3b82f6', bg: '#15254d', note: 'Core systems & fundamentals' },
+    { abbr: 'Py', name: 'Python', color: '#ffc93c', bg: '#2c2512', note: 'Scripting & CS foundations' },
+    { abbr: 'Sw', name: 'SwiftUI', color: '#ff6b4a', bg: '#301a16', note: 'Native macOS app UIs' },
+    { abbr: 'JS', name: 'JavaScript', color: '#f7df1e', bg: '#2b2812', note: 'Interactive web builds' },
+    { abbr: 'UI', name: 'HTML / CSS', color: '#e34f26', bg: '#2e1915', note: 'Layouts & motion polish' },
+    { abbr: 'Nd', name: 'Node.js', color: '#4ade80', bg: '#132a1d', note: 'Runtime & local tooling' },
+    { abbr: 'FF', name: 'FFmpeg', color: '#2fd3b6', bg: '#102824', note: 'Video & AVCHD pipelines' },
+    { abbr: 'Ex', name: 'ExifTool', color: '#a78bfa', bg: '#221c3a', note: 'Camera metadata automation' },
+    { abbr: 'Gt', name: 'Git', color: '#f97316', bg: '#2e1c12', note: 'Version control & GitHub' },
+    { abbr: 'Xc', name: 'Xcode', color: '#60a5fa', bg: '#162540', note: 'Apple Silicon dev bench' },
+    { abbr: 'VS', name: 'VS Code', color: '#38bdf8', bg: '#122638', note: 'Primary code editor' },
+    { abbr: 'Jy', name: 'JupyterLab', color: '#fb923c', bg: '#2f1f14', note: 'Python notebooks & labs' },
+  ],
+
+  /** Template-friendly approach flow for the scroll-drawn S-curve road */
+  process: [
+    { step: '01', title: 'Spot the annoyance', text: 'Start with a real small problem worth fixing — skip bloated specs.' },
+    { step: '02', title: 'Build the core', text: 'Get a clean working prototype running fast in C, Python, or the browser.' },
+    { step: '03', title: 'Test in the wild', text: 'Use it myself, break edge cases, and keep trimming what feels clunky.' },
+    { step: '04', title: 'Polish the feel', text: 'Dial in layout, speed, and micro-details until it feels effortless.' },
+    { step: '05', title: 'Ship & keep tuning', text: 'Push to GitHub, deploy live, and iterate as I learn something better.' },
+  ],
+
+  /** Real personal touches from Ayushmaan's GitHub README afterhours.svg */
+  offHours: {
+    music: ['Radiohead', 'Arctic Monkeys', 'Nirvana', 'Lana Del Rey', 'Laufey', 'Chaar Diwari'],
+    cinema: ['Whiplash', 'Fight Club', 'Taxi Driver', 'Being John Malkovich'],
+    cameras: ['Sony DSC-WX150', 'Sony DSC-W110', 'Vintage CCD'],
+    garage: ['RC Drift Cars', 'Hot Wheels', 'CB350RS', 'XSR155'],
+    games: ['GTA IV & V', 'NFS MW ’12', 'Valorant', 'Subnautica'],
+    routine: 'Gym (PPL / Upper) · Football · High-protein cooking',
   },
 
   resume: {
