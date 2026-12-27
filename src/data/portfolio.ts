@@ -105,6 +105,24 @@ export const VIDEO_ASSETS: {
   journeyBg: null,       // e.g. '/videos/journey-bg.mp4'
 }
 
+/**
+ * OPTIONAL DROP-IN 3D MODEL (.glb / .gltf)
+ * Put your sculpted 3D mesh at `public/models/ayushmaan.glb` (e.g. from Blender,
+ * Meshy, or Tripo) and set this to '/models/ayushmaan.glb' to upgrade the Hero
+ * centerpiece automatically to a full 360° rotatable Three.js mesh.
+ */
+export const HERO_MODEL_GLB_URL: string | null = null
+
+/**
+ * OPTIONAL PHOTO SUBMISSION WEBHOOK (for the Sony DSC-WX150 Shutter Modal)
+ * Static sites cannot silently send emails without a backend. To enable 1-click
+ * automatic delivery when visitors snap a photo, deploy a Vercel API route
+ * (e.g. '/api/send-photo') or connect Formspree / Web3Forms / Cloudinary and
+ * paste its HTTPS endpoint here. While `null`, visitors can Save JPG, Share, or
+ * attach via mailto directly.
+ */
+export const PHOTO_WEBHOOK_URL: string | null = null
+
 export const PORTFOLIO = {
   brand: {
     name: 'AYUSHMAAN SINGH',
@@ -275,115 +293,115 @@ export const PORTFOLIO = {
   },
 
   journey: {
-    eyebrow: 'THE JOURNEY (TEMPLATE)',
-    titlePrefix: 'One chapter at a time,',
-    titleHighlight: 'so far.',
-    subtitle: '7 editable milestone template slots. Click the stamps, buttons, or arrow keys to move across the scene — we’ll add your real dates and story later.',
+    eyebrow: 'THE GEARBOX (TEMPLATE)',
+    titlePrefix: 'Shift through the chapters,',
+    titleHighlight: 'one gear at a time.',
+    subtitle: '7 editable milestone gears synced directly to your scroll — keep scrolling to climb from 1st Gear through Overdrive.',
     stops: [
       {
         id: 1,
-        year: 'STOP 01',
-        shortLabel: 'Template',
-        gear: '01',
+        year: '1ST GEAR',
+        shortLabel: '1st',
+        gear: '1ST',
         location: '[City / Place]',
         title: '[Milestone 01 title]',
         subtitle: '[Date or short subtitle]',
         description:
           'Template slot — add where your story started (school, first computer, or first line of code).',
-        statLabel: 'STATUS',
-        statValue: 'TEMPLATE',
+        statLabel: 'GEAR',
+        statValue: '1ST · LAUNCH',
         accent: '#ffc93c',
-        position: 9,
+        position: 10,
       },
       {
         id: 2,
-        year: 'STOP 02',
-        shortLabel: 'Template',
-        gear: '02',
+        year: '2ND GEAR',
+        shortLabel: '2nd',
+        gear: '2ND',
         location: '[City / Place]',
         title: '[Milestone 02 title]',
         subtitle: '[Date or short subtitle]',
         description:
           'Template slot — add an early project, curiosity, or milestone whenever you are ready.',
-        statLabel: 'STATUS',
-        statValue: 'TEMPLATE',
+        statLabel: 'GEAR',
+        statValue: '2ND · BUILD',
         accent: '#1ea68f',
         position: 23,
       },
       {
         id: 3,
-        year: 'STOP 03',
-        shortLabel: 'Template',
-        gear: '03',
+        year: '3RD GEAR',
+        shortLabel: '3rd',
+        gear: '3RD',
         location: '[City / Place]',
         title: '[Milestone 03 title]',
         subtitle: '[Date or short subtitle]',
         description:
           'Template slot — drop in a turning point, event, or creative project you want to remember.',
-        statLabel: 'STATUS',
-        statValue: 'TEMPLATE',
+        statLabel: 'GEAR',
+        statValue: '3RD · PULL',
         accent: '#6157c4',
-        position: 37,
+        position: 36,
       },
       {
         id: 4,
-        year: 'STOP 04',
-        shortLabel: 'Template',
-        gear: '04',
+        year: '4TH GEAR',
+        shortLabel: '4th',
+        gear: '4TH',
         location: 'Dehradun',
         title: '[Milestone 04 title]',
         subtitle: '[Date or short subtitle]',
         description:
           'Template slot — add a Graphic Era / 1st-year B.Tech CSE chapter or club milestone later.',
-        statLabel: 'STATUS',
-        statValue: 'TEMPLATE',
+        statLabel: 'GEAR',
+        statValue: '4TH · CAMPUS',
         accent: '#e99824',
-        position: 51,
+        position: 49,
       },
       {
         id: 5,
-        year: 'STOP 05',
-        shortLabel: 'Template',
-        gear: '05',
+        year: '5TH GEAR',
+        shortLabel: '5th',
+        gear: '5TH',
         location: '[Location]',
         title: '[Milestone 05 title]',
         subtitle: '[Date or short subtitle]',
         description:
           'Template slot — highlight a favorite project, hackathon, or learning sprint here.',
-        statLabel: 'STATUS',
-        statValue: 'TEMPLATE',
+        statLabel: 'GEAR',
+        statValue: '5TH · SHIP',
         accent: '#3165ad',
-        position: 65,
+        position: 62,
       },
       {
         id: 6,
-        year: 'STOP 06',
-        shortLabel: 'Template',
-        gear: '06',
+        year: '6TH GEAR',
+        shortLabel: '6th',
+        gear: '6TH',
         location: '[Location]',
         title: '[Milestone 06 title]',
         subtitle: '[Date or short subtitle]',
         description:
           'Template slot — add recent work, open-source contributions, or experience here.',
-        statLabel: 'STATUS',
-        statValue: 'TEMPLATE',
+        statLabel: 'GEAR',
+        statValue: '6TH · CRUISE',
         accent: '#b83752',
-        position: 79,
+        position: 75,
       },
       {
         id: 7,
-        year: 'NOW',
-        shortLabel: 'Template',
-        gear: 'NOW',
+        year: 'OVERDRIVE',
+        shortLabel: 'OD',
+        gear: 'OD',
         location: 'Dehradun | Varanasi',
         title: '[Currently working on…]',
         subtitle: '[Add current focus later]',
         description:
           'Template slot — update this with whatever project, skill, or goal you are actively focused on.',
-        statLabel: 'STATUS',
-        statValue: 'TBD',
+        statLabel: 'GEAR',
+        statValue: 'OD · NOW',
         accent: '#ffc93c',
-        position: 91,
+        position: 86,
       },
     ] satisfies JourneyStop[],
   },
