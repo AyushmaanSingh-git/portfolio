@@ -203,7 +203,7 @@ export function JourneySection({ isNight }: JourneySectionProps) {
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span className="rounded-full bg-[#ffc93c] px-2.5 py-1 font-mono text-[10px] font-extrabold text-[#0d1026]">
-                    {current.year} · {current.gear}
+                    {current.year}
                   </span>
                   <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#b8bfd6]">
                     {current.location}
@@ -262,7 +262,7 @@ export function JourneySection({ isNight }: JourneySectionProps) {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span className="rounded-full bg-[#ffc93c] px-2.5 py-1 font-mono text-[10px] font-extrabold text-[#0d1026]">
-                  {current.year} · {current.gear}
+                  {current.year}
                 </span>
                 <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#b8bfd6]">
                   {current.location}
