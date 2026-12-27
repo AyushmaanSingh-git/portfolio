@@ -24,30 +24,40 @@ function makeRoundedRectShape(w: number, h: number, r: number) {
   return s
 }
 
-/** High-DPI brushed metallic front faceplate texture with real WX150 typography & subtle stickers */
+/** High-DPI brushed metallic vibrant lava-blue front faceplate texture with real WX150 typography */
 function createFrontTexture(): THREE.CanvasTexture {
   const c = document.createElement('canvas')
   c.width = 1024
   c.height = 604
   const ctx = c.getContext('2d')!
 
-  // Brushed champagne-silver / titanium metallic finish
+  // Vibrant anodized Sony "Lava / Electric Blue" metallic gradient
   const grad = ctx.createLinearGradient(0, 0, 1024, 604)
-  grad.addColorStop(0, '#d8dde3')
-  grad.addColorStop(0.5, '#bfc6cf')
-  grad.addColorStop(1, '#9ca5b2')
+  grad.addColorStop(0, '#298cff')
+  grad.addColorStop(0.45, '#0b5cff')
+  grad.addColorStop(0.85, '#073ec7')
+  grad.addColorStop(1, '#042785')
   ctx.fillStyle = grad
   ctx.fillRect(0, 0, 1024, 604)
 
-  // Fine horizontal brushed grain lines
-  ctx.strokeStyle = 'rgba(255,255,255,0.12)'
+  // Glossy diagonal studio sheen band
+  const sheen = ctx.createLinearGradient(120, 0, 740, 604)
+  sheen.addColorStop(0, 'rgba(130, 212, 255, 0)')
+  sheen.addColorStop(0.45, 'rgba(160, 224, 255, 0.22)')
+  sheen.addColorStop(0.55, 'rgba(160, 224, 255, 0.08)')
+  sheen.addColorStop(1, 'rgba(0, 20, 80, 0)')
+  ctx.fillStyle = sheen
+  ctx.fillRect(0, 0, 1024, 604)
+
+  // Fine horizontal brushed aluminum grain lines
+  ctx.strokeStyle = 'rgba(200,235,255,0.11)'
   for (let y = 0; y < 604; y += 3) {
     ctx.beginPath()
     ctx.moveTo(0, y)
     ctx.lineTo(1024, y)
     ctx.stroke()
   }
-  ctx.strokeStyle = 'rgba(20,24,36,0.06)'
+  ctx.strokeStyle = 'rgba(2,14,56,0.12)'
   for (let y = 1; y < 604; y += 5) {
     ctx.beginPath()
     ctx.moveTo(0, y)
@@ -55,26 +65,26 @@ function createFrontTexture(): THREE.CanvasTexture {
     ctx.stroke()
   }
 
-  // SONY branding (top left when facing camera)
-  ctx.fillStyle = '#181c26'
+  // Crisp platinum-white SONY branding (matches real blue WX150!)
+  ctx.fillStyle = '#f2f7ff'
   ctx.font = '800 50px "Space Grotesk", sans-serif'
   ctx.fillText('SONY', 56, 130)
 
   // Cyber-shot subtitle
-  ctx.fillStyle = '#252b3b'
+  ctx.fillStyle = '#dbeafe'
   ctx.font = '600 28px "Plus Jakarta Sans", sans-serif'
   ctx.fillText('Cyber-shot', 56, 540)
 
   // 18.2 MP Exmor R badge (lower right corner)
-  ctx.fillStyle = '#1d2433'
+  ctx.fillStyle = '#ffffff'
   ctx.font = '700 24px "JetBrains Mono", monospace'
   ctx.fillText('18.2', 882, 505)
   ctx.font = '600 13px "JetBrains Mono", monospace'
-  ctx.fillStyle = '#384152'
+  ctx.fillStyle = '#bfdbfe'
   ctx.fillText('MEGA PIXELS', 862, 526)
   ctx.fillText('Exmor R', 880, 546)
 
-  // Small subtle personal vinyl stickers on corners (nod to ex 3d.mov!)
+  // Small subtle personal vinyl stickers on corners
   const stickers = [
     { x: 66, y: 270, r: -0.14, text: 'DDN', bg: '#ffc93c', fg: '#0d1026' },
     { x: 108, y: 342, r: 0.12, text: 'VNS', bg: '#e04f6e', fg: '#fff8f2' },
@@ -275,16 +285,16 @@ export function SonyWx150Viewer({ isNight, onOpenCamera }: SonyWx150ViewerProps)
     renderer.toneMappingExposure = 1.15
     container.appendChild(renderer.domElement)
 
-    // Studio 3-point soft lighting
-    const hemi = new THREE.HemisphereLight('#dce8ff', '#221c38', 1.15)
+    // Studio 3-point soft lighting tuned for vibrant metallic lava-blue shell
+    const hemi = new THREE.HemisphereLight('#dcecff', '#14224a', 1.35)
     scene.add(hemi)
-    const key = new THREE.DirectionalLight('#fff2d6', 2.4)
+    const key = new THREE.DirectionalLight('#fff6e5', 2.6)
     key.position.set(5, 6, 7)
     scene.add(key)
-    const rim = new THREE.DirectionalLight('#5f87ff', 1.5)
+    const rim = new THREE.DirectionalLight('#4da6ff', 2.1)
     rim.position.set(-6, 3, -5)
     scene.add(rim)
-    const fill = new THREE.DirectionalLight('#ff7e9b', 0.7)
+    const fill = new THREE.DirectionalLight('#38bdf8', 0.95)
     fill.position.set(4, -3, -4)
     scene.add(fill)
 
@@ -309,36 +319,49 @@ export function SonyWx150Viewer({ isNight, onOpenCamera }: SonyWx150ViewerProps)
     })
     bodyGeo.center()
 
+    // Vibrant electric / "lava blue" glossy anodized aluminum chassis (Sony WX150 Blue!)
+    const lavaBlueMat = new THREE.MeshPhysicalMaterial({
+      color: '#0a5cff',
+      metalness: 0.76,
+      roughness: 0.2,
+      clearcoat: 0.95,
+      clearcoatRoughness: 0.12,
+      emissive: '#052a94',
+      emissiveIntensity: 0.22,
+    })
+    // Brushed silver-chrome trim (lens collar, shutter button, wheel)
     const chromeMat = new THREE.MeshStandardMaterial({
-      color: '#cfd5dd',
-      metalness: 0.82,
-      roughness: 0.24,
+      color: '#d8dee8',
+      metalness: 0.86,
+      roughness: 0.2,
     })
     const darkAnodized = new THREE.MeshStandardMaterial({
-      color: '#1b1f2b',
+      color: '#0c1c42',
       metalness: 0.65,
-      roughness: 0.32,
+      roughness: 0.3,
     })
-    const body = new THREE.Mesh(bodyGeo, chromeMat)
+    const body = new THREE.Mesh(bodyGeo, lavaBlueMat)
     rig.add(body)
 
-    // Front brushed faceplate decal
+    // Front brushed lava-blue faceplate decal
     const frontTex = createFrontTexture()
     const frontPlate = new THREE.Mesh(
       new THREE.PlaneGeometry(W - 0.12, H - 0.12),
-      new THREE.MeshStandardMaterial({
+      new THREE.MeshPhysicalMaterial({
         map: frontTex,
-        metalness: 0.58,
-        roughness: 0.28,
+        metalness: 0.56,
+        roughness: 0.24,
+        clearcoat: 0.85,
+        clearcoatRoughness: 0.16,
       }),
     )
     frontPlate.position.z = D / 2 + 0.006
     rig.add(frontPlate)
 
-    // Back dark matte bezel plate
+    // Back deep cobalt-navy matte bezel plate
     const backPlate = new THREE.Mesh(
       new THREE.PlaneGeometry(W - 0.08, H - 0.08),
-      new THREE.MeshStandardMaterial({ color: '#181b25', metalness: 0.25, roughness: 0.62 }),
+      new THREE.MeshStandardMaterial({ color: '#0a1f52', metalness: 0.38, roughness: 0.45 }),
     )
     backPlate.position.z = -D / 2 - 0.006
     backPlate.rotation.y = Math.PI
@@ -632,7 +655,7 @@ export function SonyWx150Viewer({ isNight, onOpenCamera }: SonyWx150ViewerProps)
       </div>
 
       <p className="mt-2 font-mono text-[10px] tracking-wider text-[#9aa3c2]">
-        Sony Cyber-shot DSC-WX150 · 95×56×22 mm · drag 360° (see LCD on back)
+        Sony Cyber-shot DSC-WX150 (Blue) · 95×56×22 mm · drag 360° (see LCD on back)
       </p>
     </div>
   )
