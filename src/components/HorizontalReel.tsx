@@ -22,6 +22,7 @@ import { JdmCarRig } from './JdmCarRig'
 import { SonyWx150Viewer } from './SonyWx150Viewer'
 import { AyushmaanHero3D } from './AyushmaanHero3D'
 import { RpmShifterGauge } from './RpmShifterGauge'
+import { ToolkitGiftStage } from './ToolkitGiftStage'
 
 interface HorizontalReelProps {
   isNight: boolean
@@ -44,14 +45,18 @@ const CHAPTERS = [
   { id: '06', label: 'Contact' },
 ]
 
-// Piecewise scroll timeline (outer container is 860vh tall):
-//   0.00 -> 0.06  : Hero showcase (Panel 00 holds flush at 0)
-//   0.06 -> 0.34  : Horizontal glide Panel 00 -> Panel 03 (passes About & Work)
-//   0.34 -> 0.68  : Panel 03 Gearbox HOLD — scrolling drives car through ALL 7 gears (0 -> 6)!
-//   0.68 -> 1.00  : Horizontal glide Panel 03 -> Panel 06 (passes Toolkit, WX150, Contact)
-const T_HERO_END = 0.06
-const T_GEAR_START = 0.34
-const T_GEAR_END = 0.68
+// Piecewise scroll timeline (outer container is 1040vh tall):
+//   0.00 -> 0.05  : Hero showcase (Panel 00 holds flush at 0)
+//   0.05 -> 0.27  : Horizontal glide Panel 00 -> Panel 03 (passes About & Work)
+//   0.27 -> 0.54  : Panel 03 Gearbox HOLD — scrolling drives car through ALL 7 gears (0 -> 6)!
+//   0.54 -> 0.62  : Horizontal glide Panel 03 -> Panel 04
+//   0.62 -> 0.77  : Panel 04 Toolkit Gift HOLD — lid flips off & tools pop out one by one!
+//   0.77 -> 1.00  : Horizontal glide Panel 04 -> Panel 06 (passes Blue WX150 & Contact)
+const T_HERO_END = 0.05
+const T_GEAR_START = 0.27
+const T_GEAR_END = 0.54
+const T_TOOL_START = 0.62
+const T_TOOL_END = 0.77
 
 export function HorizontalReel({
   isNight,
@@ -67,9 +72,10 @@ export function HorizontalReel({
   const reelRef = useRef<HTMLDivElement | null>(null)
   const panelRefs = useRef<(HTMLElement | null)[]>([])
 
-  const [maxTranslate, setMaxTranslate] = useState(4600)
+  const [maxTranslate, setMaxTranslate] = useState(4980)
   const [journeyOffset, setJourneyOffset] = useState(2400)
-  const [panelOffsets, setPanelOffsets] = useState<number[]>([0, 1440, 2390, 3456, 4896, 5760, 6998])
+  const [toolkitOffset, setToolkitOffset] = useState(3400)
+  const [panelOffsets, setPanelOffsets] = useState<number[]>([0, 1440, 2390, 3456, 4896, 6336, 7574])
 
   const [activeChapter, setActiveChapter] = useState(0)
   const [carMoving, setCarMoving] = useState(false)
@@ -85,7 +91,6 @@ export function HorizontalReel({
   const [hoveredWork, setHoveredWork] = useState<ProjectItem | null>(null)
   const [workFilter, setWorkFilter] = useState<(typeof PORTFOLIO.work.categories)[number]>('All')
   const [copied, setCopied] = useState(false)
-  const [selectedTool, setSelectedTool] = useState<(typeof PORTFOLIO.toolkit)[number] | null>(null)
 
   const prevScrollRef = useRef(0)
   const moveTimer = useRef<number | null>(null)
@@ -98,6 +103,7 @@ export function HorizontalReel({
       const offsets = panelRefs.current.map((el) => el?.offsetLeft ?? 0)
       setPanelOffsets(offsets)
       if (offsets[3] !== undefined) setJourneyOffset(offsets[3])
+      if (offsets[4] !== undefined) setToolkitOffset(offsets[4])
     }
     measure()
     window.addEventListener('resize', measure)
@@ -118,11 +124,11 @@ export function HorizontalReel({
   const maxGearIdx = stops.length - 1
   const gearLabels = stops.map((s) => s.gear)
 
-  // Main Left -> Right cinema rail with clean hold on Panel 03 so scroll drives every gear!
+  // Main Left -> Right cinema rail with clean holds on Panel 03 (Gearbox) & Panel 04 (Toolkit unwrap)!
   const reelX = useTransform(
     scrollYProgress,
-    [0, T_HERO_END, T_GEAR_START, T_GEAR_END, 1],
-    [0, 0, -journeyOffset, -journeyOffset, -maxTranslate],
+    [0, T_HERO_END, T_GEAR_START, T_GEAR_END, T_TOOL_START, T_TOOL_END, 1],
+    [0, 0, -journeyOffset, -journeyOffset, -toolkitOffset, -toolkitOffset, -maxTranslate],
   )
 
   // Subtle depth zoom on Hero backdrop as user begins scrolling
@@ -136,6 +142,11 @@ export function HorizontalReel({
   const journeyBgX = useTransform(gearFloatMV, [0, maxGearIdx], ['0%', '-6%'])
   const gearProgressFill = useTransform(gearFloatMV, [0, maxGearIdx], ['0%', '100%'])
 
+  // Sequential gift-box unwrap progress inside Panel 04
+  const toolkitProgress = useTransform(scrollYProgress, [T_TOOL_START, T_TOOL_END], [0, 1], {
+    clamp: true,
+  })
+
   // Global mini JDM coupe scrubber sliding along bottom hairline road 0% -> 100%
   const scrubberLeft = useTransform(scrollYProgress, [0, 1], ['2%', '96%'])
   const scrubberFill = useTransform(scrollYProgress, [0, 1], ['0%', '100%'])
@@ -143,15 +154,16 @@ export function HorizontalReel({
   const progressForChapter = (idx: number): number => {
     if (idx <= 0) return 0
     if (idx === 3) return T_GEAR_START
+    if (idx === 4) return T_TOOL_START
     if (idx >= CHAPTERS.length - 1) return 1
     const offset = panelOffsets[idx] ?? 0
     if (idx < 3) {
       const ratio = journeyOffset > 0 ? Math.min(1, offset / journeyOffset) : 0
       return T_HERO_END + ratio * (T_GEAR_START - T_HERO_END)
     }
-    const span = Math.max(1, maxTranslate - journeyOffset)
-    const ratio = Math.min(1, Math.max(0, (offset - journeyOffset) / span))
-    return T_GEAR_END + ratio * (1 - T_GEAR_END)
+    const span = Math.max(1, maxTranslate - toolkitOffset)
+    const ratio = Math.min(1, Math.max(0, (offset - toolkitOffset) / span))
+    return T_TOOL_END + ratio * (1 - T_TOOL_END)
   }
 
   useMotionValueEvent(scrollYProgress, 'change', (v) => {
@@ -186,12 +198,14 @@ export function HorizontalReel({
 
     // Track active chapter indicator
     let nextCh = 0
-    if (v >= T_GEAR_END + 0.01) {
-      const span = Math.max(1, maxTranslate - journeyOffset)
-      const currentX = journeyOffset + ((v - T_GEAR_END) / (1 - T_GEAR_END)) * span
-      for (let i = 4; i < CHAPTERS.length; i++) {
+    if (v >= T_TOOL_END + 0.01) {
+      const span = Math.max(1, maxTranslate - toolkitOffset)
+      const currentX = toolkitOffset + ((v - T_TOOL_END) / (1 - T_TOOL_END)) * span
+      for (let i = 5; i < CHAPTERS.length; i++) {
         if (currentX >= (panelOffsets[i] ?? Infinity) - window.innerWidth * 0.45) nextCh = i
       }
+    } else if (v >= T_TOOL_START - 0.02) {
+      nextCh = 4
     } else if (v >= T_GEAR_START - 0.02) {
       nextCh = 3
     } else if (v >= T_HERO_END) {
@@ -264,7 +278,7 @@ export function HorizontalReel({
   const off = PORTFOLIO.offHours
 
   return (
-    <div ref={outerRef} className="relative hidden lg:block" style={{ height: '860vh' }}>
+    <div ref={outerRef} className="relative hidden lg:block" style={{ height: '1040vh' }}>
       {/* Quiet Fixed Top Bar */}
       <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex items-center justify-between px-8 py-5">
         <button
@@ -725,47 +739,13 @@ export function HorizontalReel({
           </section>
 
           {/* ================================================================ */}
-          {/* PANEL 04 — Real GitHub Toolkit (flat clean hover, no pop-out!)   */}
+          {/* PANEL 04 — Gift-Box Pop-Out Toolkit Unwrap (mirrors pop.mov!)    */}
           {/* ================================================================ */}
           <section
             ref={(el) => { panelRefs.current[4] = el }}
-            className="flex h-full w-[60vw] shrink-0 flex-col justify-center border-r border-white/12 px-16 py-24"
+            className="grain-overlay flex h-full w-[100vw] shrink-0 flex-col justify-center overflow-hidden border-r border-white/12 bg-[#0d1026] px-16 pt-16 pb-16"
           >
-            <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#a78bfa]">
-              04 · Toolkit &amp; Rig
-            </p>
-            <h2 className="mt-2 font-display text-5xl font-bold tracking-[-0.03em] text-[#f7f3e8]">
-              Stack &amp; tools.
-            </h2>
-            <p className="mt-3 max-w-lg text-sm text-[#b8bfd6]">
-              Real languages, editors, and media tools pulled directly from GitHub (AyushmaanSingh-git).
-            </p>
-
-            <div className="mt-8 grid max-w-2xl grid-cols-4 gap-3.5">
-              {PORTFOLIO.toolkit.map((tool) => (
-                <button
-                  key={tool.name}
-                  type="button"
-                  onClick={() => setSelectedTool(tool)}
-                  className={`flex cursor-pointer flex-col items-start rounded-2xl border p-4 text-left transition-colors ${
-                    selectedTool?.name === tool.name
-                      ? 'border-[#ffc93c] bg-[#1a224d]'
-                      : 'border-white/15 bg-[#141938]/80 hover:border-white/40'
-                  }`}
-                >
-                  <span
-                    className="flex h-9 w-9 items-center justify-center rounded-xl font-mono text-xs font-black"
-                    style={{ backgroundColor: tool.bg, color: tool.color }}
-                  >
-                    {tool.abbr}
-                  </span>
-                  <span className="mt-3 text-sm font-bold text-[#f7f3e8]">{tool.name}</span>
-                </button>
-              ))}
-            </div>
-            <p className="mt-4 min-h-[20px] font-mono text-xs text-[#ffc93c]">
-              {selectedTool ? `${selectedTool.name} — ${selectedTool.note}` : 'Click any tool to inspect.'}
-            </p>
+            <ToolkitGiftStage progress={toolkitProgress} />
           </section>
 
           {/* ================================================================ */}
@@ -971,9 +951,11 @@ export function HorizontalReel({
             <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#9aa3c2]">
               {activeChapter === 3
                 ? `${currentGear.year} · scroll to shift`
-                : activeChapter === CHAPTERS.length - 1
-                  ? 'end of reel'
-                  : 'keep scrolling →'}
+                : activeChapter === 4
+                  ? 'scroll to unwrap toolkit'
+                  : activeChapter === CHAPTERS.length - 1
+                    ? 'end of reel'
+                    : 'keep scrolling →'}
             </span>
           </div>
         </div>
