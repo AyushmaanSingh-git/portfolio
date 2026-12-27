@@ -1,13 +1,49 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
+import { motion, useScroll, useTransform, type MotionValue } from 'framer-motion'
 import { Layers, ArrowUpRight, Sparkles } from 'lucide-react'
 import { PORTFOLIO, type ProjectItem } from '../data/portfolio'
+
+function CrateCard({
+  project,
+  offset,
+  fanSpread,
+  onSelect,
+}: {
+  project: ProjectItem
+  offset: number
+  fanSpread: MotionValue<number>
+  onSelect: (p: ProjectItem) => void
+}) {
+  const y = useTransform(fanSpread, [0, 1], [65, -24 + Math.abs(offset) * 14])
+  const rotate = useTransform(fanSpread, [0, 1], [0, offset * 5])
+
+  return (
+    <motion.button
+      type="button"
+      onClick={() => onSelect(project)}
+      style={{ y, rotate }}
+      whileHover={{ y: -56, scale: 1.08, zIndex: 30 }}
+      transition={{ type: 'spring', stiffness: 280, damping: 20 }}
+      className="group relative h-[150px] w-[124px] cursor-pointer overflow-hidden rounded-xl border-2 border-[#f7f3e8] bg-[#141938] text-left shadow-[0_14px_28px_rgba(0,0,0,0.5)]"
+    >
+      <div className="h-[84px] w-full overflow-hidden border-b border-white/15">
+        <ProjectArtBanner project={project} />
+      </div>
+      <div className="p-2.5">
+        <p className="font-mono text-[8.5px] font-bold text-[#ffc93c]">{project.code}</p>
+        <p className="mt-0.5 truncate text-[11px] font-bold text-[#f7f3e8]">
+          {project.title.replace(/[\[\]]/g, '')}
+        </p>
+      </div>
+    </motion.button>
+  )
+}
 
 interface WorkSectionProps {
   onSelectProject: (project: ProjectItem) => void
 }
 
 function ProjectArtBanner({ project }: { project: ProjectItem }) {
-  // Clean wireframe / blueprint placeholder banners matching the midnight palette
   switch (project.theme) {
     case 'wangan':
       return (
@@ -98,6 +134,16 @@ function ProjectArtBanner({ project }: { project: ProjectItem }) {
 
 export function WorkSection({ onSelectProject }: WorkSectionProps) {
   const [filter, setFilter] = useState<(typeof PORTFOLIO.work.categories)[number]>('All')
+  const crateRef = useRef<HTMLDivElement | null>(null)
+
+  const { scrollYProgress } = useScroll({
+    target: crateRef,
+    offset: ['start 85%', 'center 52%'],
+  })
+
+  // 3D Crate lid unfolds backward as you scroll into view (inspired by 00:43–00:46!)
+  const lidRotateX = useTransform(scrollYProgress, [0, 0.55], [0, -108])
+  const fanSpread = useTransform(scrollYProgress, [0.25, 0.9], [0, 1])
 
   const visibleProjects =
     filter === 'All'
@@ -109,7 +155,6 @@ export function WorkSection({ onSelectProject }: WorkSectionProps) {
       id="work"
       className="grain-overlay relative overflow-hidden bg-[#0d1026] px-5 py-20 sm:px-8 sm:py-28"
     >
-      {/* Decorative chicane squiggle matching screenshot #6 */}
       <svg
         viewBox="0 0 80 40"
         className="pointer-events-none absolute right-6 top-28 hidden h-10 w-20 text-[#e99824] md:block lg:right-20"
@@ -125,7 +170,7 @@ export function WorkSection({ onSelectProject }: WorkSectionProps) {
       </svg>
 
       <div className="mx-auto max-w-6xl">
-        <div className="max-w-3xl">
+        <div className="mx-auto max-w-3xl text-center">
           <div className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#b8bfd6]">
             <Layers className="h-3.5 w-3.5 text-[#e99824]" />
             <span>{PORTFOLIO.work.eyebrow}</span>
@@ -134,14 +179,54 @@ export function WorkSection({ onSelectProject }: WorkSectionProps) {
             {PORTFOLIO.work.titlePrefix}{' '}
             <span className="hl-yellow">{PORTFOLIO.work.titleHighlight}</span>
           </h2>
-          <p className="mt-4 flex items-center gap-2 text-[15px] leading-relaxed text-[#b8bfd6] sm:text-[17px]">
+          <p className="mt-4 inline-flex items-center gap-2 text-[15px] leading-relaxed text-[#b8bfd6] sm:text-[17px]">
             <Sparkles className="hidden h-4 w-4 shrink-0 text-[#867df0] sm:inline" />
             <span>{PORTFOLIO.work.subtitle}</span>
           </p>
         </div>
 
-        {/* Category Filter Pills (matching screenshot #6) */}
-        <div className="mt-8 flex flex-wrap items-center gap-2.5">
+        {/* 3D Isometric Archive Crate unpacking fanned preview cards on scroll */}
+        <div ref={crateRef} className="mx-auto mt-10 hidden max-w-3xl pt-16 [perspective:1200px] md:block">
+          <div className="relative h-[220px] w-full">
+            {/* Back Crate Wall */}
+            <div className="absolute inset-x-6 bottom-0 top-10 rounded-t-md border-2 border-[#f7f3e8]/15 bg-[#2a2330]" />
+
+            {/* Fanned Project Cards rising cleanly out of the box */}
+            <div className="absolute inset-x-10 bottom-8 z-10 flex items-end justify-center gap-3">
+              {PORTFOLIO.work.projects.slice(0, 5).map((project, idx) => (
+                <CrateCard
+                  key={project.id}
+                  project={project}
+                  offset={idx - 2}
+                  fanSpread={fanSpread}
+                  onSelect={onSelectProject}
+                />
+              ))}
+            </div>
+
+            {/* Front Cardboard Crate Lip */}
+            <div className="absolute inset-x-6 bottom-0 z-20 flex h-[92px] items-end justify-between rounded-b-lg border-2 border-[#f7f3e8]/25 bg-gradient-to-b from-[#4b3e45] to-[#342a33] px-6 pb-4 shadow-[0_24px_45px_rgba(0,0,0,0.55)]">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-[#e8c6a8]/75">
+                ↑ this side up
+              </span>
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-[#e8c6a8]/50">
+                06 template slots
+              </span>
+            </div>
+
+            {/* Hinged 3D Crate Lid swinging open on scroll */}
+            <motion.div
+              style={{
+                rotateX: lidRotateX,
+                transformOrigin: 'top center',
+              }}
+              className="pointer-events-none absolute inset-x-6 top-10 z-30 h-[56px] rounded-t-md border-2 border-[#f7f3e8]/25 bg-gradient-to-b from-[#635156] to-[#4b3e45] shadow-lg"
+            />
+          </div>
+        </div>
+
+        {/* Category Filter Pills */}
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-2.5">
           {PORTFOLIO.work.categories.map((cat) => {
             const active = filter === cat
             return (
@@ -161,16 +246,20 @@ export function WorkSection({ onSelectProject }: WorkSectionProps) {
           })}
         </div>
 
-        {/* Builds Grid */}
+        {/* Full Staggered Card Grid */}
         <div className="mt-10 grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
-          {visibleProjects.map((project) => (
-            <button
+          {visibleProjects.map((project, idx) => (
+            <motion.button
               key={project.id}
               type="button"
+              initial={{ opacity: 0, y: 28 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ type: 'spring', stiffness: 210, damping: 24, delay: (idx % 3) * 0.07 }}
+              whileHover={{ y: -6, x: -2 }}
               onClick={() => onSelectProject(project)}
-              className="card-offset group flex cursor-pointer flex-col overflow-hidden rounded-3xl bg-[#141938] text-left transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-1 hover:shadow-[8px_8px_0_0_#ffc93c]"
+              className="card-offset group flex cursor-pointer flex-col overflow-hidden rounded-3xl bg-[#141938] text-left transition-shadow duration-200 hover:shadow-[8px_8px_0_0_#ffc93c]"
             >
-              {/* Illustrated Banner */}
               <div className="relative h-40 w-full overflow-hidden border-b-2 border-[#f7f3e8]/20">
                 <ProjectArtBanner project={project} />
                 <span className="absolute left-3 top-3 rounded-full border border-white/25 bg-[#0d1026]/80 px-2.5 py-1 font-mono text-[10px] font-bold text-[#f7f3e8] backdrop-blur-sm">
@@ -184,7 +273,6 @@ export function WorkSection({ onSelectProject }: WorkSectionProps) {
                 </span>
               </div>
 
-              {/* Card Body */}
               <div className="flex flex-1 flex-col p-5">
                 <div className="flex items-start justify-between gap-3">
                   <h3 className="font-display text-xl font-bold tracking-tight text-[#f7f3e8] group-hover:text-[#ffc93c]">
@@ -214,7 +302,7 @@ export function WorkSection({ onSelectProject }: WorkSectionProps) {
                   </div>
                 </div>
               </div>
-            </button>
+            </motion.button>
           ))}
         </div>
       </div>
