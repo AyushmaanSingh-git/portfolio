@@ -33,9 +33,9 @@ const NIGHT_PINS: Record<string, PinPlacement> = {
     borderColor: '#f5a623',
     glowColor: '#ffb84d',
     poly: [
-      [1.5, 53.5], [4.5, 50.0], [8.2, 38.8], [14.5, 38.5], [27.5, 40.5],
-      [31.2, 48.0], [31.0, 50.0], [33.0, 51.5], [33.0, 54.0], [30.5, 54.0],
-      [30.5, 58.2], [25.8, 59.0], [25.8, 66.5], [11.5, 66.5], [1.5, 66.0],
+      [2.0, 54.5], [5.5, 51.0], [8.6, 39.2], [14.5, 39.0], [26.6, 41.2],
+      [30.4, 48.6], [32.4, 52.0], [30.6, 54.5], [29.8, 57.5], [25.6, 59.8],
+      [25.4, 65.5], [16.0, 66.2], [2.2, 65.2],
     ],
   },
   stops: {
@@ -45,8 +45,9 @@ const NIGHT_PINS: Record<string, PinPlacement> = {
     borderColor: '#ffc93c',
     glowColor: '#ffd866',
     poly: [
-      [0.0, 74.0], [14.0, 69.5], [25.0, 68.0], [31.5, 70.5], [27.5, 75.0],
-      [24.5, 81.5], [30.5, 86.5], [41.0, 88.0], [33.0, 99.5], [0.0, 99.5],
+      [-1.0, 74.0], [9.0, 70.0], [19.5, 67.8], [27.5, 68.6], [26.5, 71.5],
+      [21.5, 75.0], [20.8, 80.5], [24.5, 86.0], [34.5, 92.5], [38.0, 102.0],
+      [-1.0, 102.0],
     ],
   },
   builds: {
@@ -56,9 +57,9 @@ const NIGHT_PINS: Record<string, PinPlacement> = {
     borderColor: '#1ea68f',
     glowColor: '#3ef0d0',
     poly: [
-      [25.8, 60.0], [27.0, 59.0], [29.2, 58.2], [32.8, 58.2], [35.0, 61.5],
-      [37.4, 62.2], [38.0, 64.2], [37.8, 66.8], [34.8, 67.6], [31.6, 68.4],
-      [28.0, 67.4], [25.8, 65.2],
+      [25.9, 61.5], [26.8, 59.4], [29.2, 58.3], [32.8, 58.4], [35.0, 61.8],
+      [37.6, 62.6], [38.1, 65.0], [37.0, 67.2], [33.0, 68.1], [28.5, 67.4],
+      [26.1, 65.2],
     ],
   },
   me: {
@@ -68,9 +69,9 @@ const NIGHT_PINS: Record<string, PinPlacement> = {
     borderColor: '#ffc93c',
     glowColor: '#ffe178',
     poly: [
-      [67.9, 63.0], [69.5, 62.6], [70.4, 64.2], [70.4, 67.0], [70.9, 69.6],
-      [70.7, 74.5], [69.9, 79.8], [68.1, 80.4], [67.4, 75.0], [67.0, 71.0],
-      [67.3, 67.5], [67.4, 64.8],
+      [68.2, 63.0], [69.6, 62.8], [70.3, 64.5], [70.1, 67.2], [70.7, 70.0],
+      [70.5, 74.0], [69.8, 79.4], [68.5, 79.8], [67.8, 75.5], [67.2, 71.2],
+      [67.4, 67.8], [67.6, 65.0],
     ],
     useAvatar: true,
   },
@@ -82,9 +83,9 @@ const NIGHT_PINS: Record<string, PinPlacement> = {
     borderColor: '#e04f6e',
     glowColor: '#ff6f8c',
     poly: [
-      [69.2, 78.2], [71.5, 76.2], [74.8, 74.2], [77.8, 69.6], [81.6, 69.3],
-      [85.2, 71.4], [86.5, 70.9], [87.8, 73.0], [88.2, 77.5], [86.8, 81.2],
-      [82.0, 83.2], [78.2, 84.8], [72.5, 84.6], [69.4, 82.8],
+      [69.5, 79.2], [70.8, 76.6], [74.6, 74.4], [77.8, 69.8], [81.6, 69.5],
+      [85.2, 71.8], [86.8, 71.5], [87.8, 74.0], [88.0, 78.2], [85.6, 81.6],
+      [81.0, 83.6], [76.0, 84.8], [71.2, 83.6],
     ],
   },
   stack: {
@@ -95,9 +96,9 @@ const NIGHT_PINS: Record<string, PinPlacement> = {
     borderColor: '#867df0',
     glowColor: '#a89fff',
     poly: [
-      [86.4, 44.2], [90.5, 44.8], [94.8, 44.0], [94.6, 46.8], [93.2, 47.4],
-      [93.4, 59.8], [92.0, 60.2], [91.8, 49.5], [89.4, 49.5], [89.2, 60.5],
-      [87.8, 60.5], [87.8, 47.5], [86.4, 46.5],
+      [86.2, 44.5], [90.5, 45.2], [94.9, 44.4], [94.5, 46.8], [93.1, 47.4],
+      [93.2, 59.8], [92.1, 60.0], [92.0, 49.4], [89.2, 49.4], [89.1, 60.2],
+      [87.9, 60.2], [87.9, 47.6], [86.4, 46.6],
     ],
   },
 }
@@ -110,9 +111,9 @@ const DAY_PINS: Record<string, PinPlacement> = {
     borderColor: '#f5a623',
     glowColor: '#ffb84d',
     poly: [
-      [1.8, 56.0], [4.5, 53.5], [7.5, 46.2], [13.0, 46.2], [19.5, 48.0],
-      [21.2, 52.5], [20.2, 53.8], [20.2, 59.2], [15.5, 60.0], [15.0, 64.2],
-      [5.5, 64.2], [1.8, 63.0],
+      [4.2, 54.0], [6.0, 48.8], [7.8, 46.5], [13.0, 46.5], [19.0, 48.4],
+      [20.6, 52.0], [19.8, 53.8], [19.6, 58.6], [15.4, 59.8], [14.6, 63.6],
+      [6.4, 63.6], [4.0, 61.5],
     ],
   },
   stops: {
@@ -122,8 +123,8 @@ const DAY_PINS: Record<string, PinPlacement> = {
     borderColor: '#ffc93c',
     glowColor: '#ffd866',
     poly: [
-      [4.0, 81.0], [12.0, 74.0], [22.0, 70.0], [28.5, 72.5], [21.5, 81.5],
-      [26.5, 89.5], [36.5, 95.5], [28.0, 99.5], [3.5, 99.5],
+      [4.0, 82.0], [8.5, 75.5], [16.0, 71.2], [24.5, 70.5], [27.5, 72.5],
+      [21.0, 78.5], [20.5, 84.5], [25.5, 91.5], [34.0, 99.0], [3.5, 99.5],
     ],
   },
   builds: {
@@ -134,8 +135,9 @@ const DAY_PINS: Record<string, PinPlacement> = {
     borderColor: '#1ea68f',
     glowColor: '#3ef0d0',
     poly: [
-      [15.0, 61.5], [16.5, 60.0], [19.0, 59.2], [21.5, 59.5], [23.4, 62.2],
-      [25.2, 63.0], [25.6, 65.5], [23.8, 67.2], [20.5, 67.5], [17.2, 66.8], [15.0, 64.8],
+      [15.2, 61.8], [16.6, 60.0], [19.0, 59.3], [21.6, 59.6], [23.4, 62.2],
+      [25.2, 63.2], [25.5, 65.4], [23.8, 67.0], [20.4, 67.4], [17.2, 66.6],
+      [15.2, 64.6],
     ],
   },
   me: {
@@ -145,8 +147,8 @@ const DAY_PINS: Record<string, PinPlacement> = {
     borderColor: '#0d1026',
     glowColor: '#ffe178',
     poly: [
-      [68.0, 66.2], [69.8, 66.2], [70.6, 68.0], [70.8, 72.5], [70.6, 77.5],
-      [70.4, 82.0], [68.0, 82.2], [67.4, 76.5], [67.2, 72.0], [67.8, 68.5],
+      [68.2, 66.4], [69.6, 66.3], [70.4, 68.0], [70.6, 72.5], [70.4, 77.2],
+      [70.1, 81.8], [68.3, 81.9], [67.6, 76.5], [67.5, 72.0], [67.9, 68.5],
     ],
     useAvatar: true,
   },
@@ -158,9 +160,9 @@ const DAY_PINS: Record<string, PinPlacement> = {
     borderColor: '#e04f6e',
     glowColor: '#ff6f8c',
     poly: [
-      [72.2, 78.2], [74.2, 76.5], [78.0, 75.0], [80.5, 73.6], [85.2, 74.2],
-      [88.8, 77.8], [90.8, 79.8], [90.8, 84.8], [87.8, 87.2], [82.0, 89.2],
-      [76.2, 86.2], [72.4, 83.2],
+      [72.4, 78.5], [74.2, 76.6], [78.0, 75.2], [80.6, 73.7], [85.2, 74.4],
+      [88.6, 77.8], [90.6, 80.0], [90.5, 84.8], [87.4, 87.2], [82.0, 89.0],
+      [76.4, 86.2], [72.6, 83.0],
     ],
   },
   stack: {
@@ -171,15 +173,35 @@ const DAY_PINS: Record<string, PinPlacement> = {
     borderColor: '#867df0',
     glowColor: '#a89fff',
     poly: [
-      [84.2, 42.4], [90.0, 43.2], [96.0, 42.4], [95.8, 45.2], [93.8, 46.2],
-      [94.0, 61.8], [92.2, 62.2], [92.0, 49.0], [88.4, 49.0], [88.2, 62.2],
-      [86.4, 61.8], [86.4, 46.2], [84.2, 45.2],
+      [84.4, 42.6], [90.0, 43.4], [95.8, 42.6], [95.6, 45.2], [93.8, 46.2],
+      [93.9, 61.6], [92.3, 62.0], [92.1, 49.0], [88.3, 49.0], [88.1, 62.0],
+      [86.5, 61.6], [86.5, 46.2], [84.4, 45.2],
     ],
   },
 }
 
-const toSvgPoints = (poly: [number, number][]) =>
-  poly.map(([x, y]) => `${(x * 16).toFixed(1)},${(y * 9).toFixed(1)}`).join(' ')
+/**
+ * Converts control points (% of 1600x900) into a silky-smooth closed cubic Bezier
+ * SVG path using Catmull-Rom interpolation — eliminating every sharp jagged corner!
+ */
+function smoothClosedPath(pts: [number, number][]): string {
+  const scaled = pts.map(([x, y]) => [x * 16, y * 9] as const)
+  const n = scaled.length
+  if (n < 3) return ''
+  let d = `M ${scaled[0][0].toFixed(1)} ${scaled[0][1].toFixed(1)}`
+  for (let i = 0; i < n; i++) {
+    const p0 = scaled[(i - 1 + n) % n]
+    const p1 = scaled[i]
+    const p2 = scaled[(i + 1) % n]
+    const p3 = scaled[(i + 2) % n]
+    const cp1x = p1[0] + (p2[0] - p0[0]) / 6
+    const cp1y = p1[1] + (p2[1] - p0[1]) / 6
+    const cp2x = p2[0] - (p3[0] - p1[0]) / 6
+    const cp2y = p2[1] - (p3[1] - p1[1]) / 6
+    d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`
+  }
+  return `${d} Z`
+}
 
 const HITBOX_ORDER = ['about', 'stops', 'builds', 'now', 'me', 'stack'] as const
 
@@ -285,7 +307,6 @@ export function HeroScene({
   const [parallax, setParallax] = useState({ x: 0, y: 0 })
   const [ctaRevving, setCtaRevving] = useState(false)
 
-  // Scroll-driven fly-through out of the Hero (just like reference video 00:08–00:11!)
   const { scrollYProgress } = useScroll({
     target: outerRef,
     offset: ['start start', 'end start'],
@@ -338,12 +359,10 @@ export function HeroScene({
       id="top"
       className="relative h-[135svh] w-full bg-[#0d1026] sm:h-[145svh]"
     >
-      {/* Sticky full-viewport stage that gracefully dissolves into cloud curtain on scroll */}
       <div
         ref={stageRef}
         className="sticky top-0 flex h-[100svh] w-full flex-col justify-between overflow-hidden bg-[#0d1026]"
       >
-        {/* Desktop/Tablet Shared Image + Exact Silhouette Cutout SVG + Locked Pins */}
         <motion.div
           style={{ scale: sceneScale, y: sceneY }}
           className="pointer-events-none absolute inset-0 z-20 hidden sm:block"
@@ -359,7 +378,6 @@ export function HeroScene({
               transition: 'transform 160ms ease-out',
             }}
           >
-            {/* Night Pixel Scene */}
             {VIDEO_ASSETS.heroNight ? (
               <video
                 src={VIDEO_ASSETS.heroNight}
@@ -382,7 +400,6 @@ export function HeroScene({
               />
             )}
 
-            {/* Day Pixel Scene */}
             {VIDEO_ASSETS.heroDay ? (
               <video
                 src={VIDEO_ASSETS.heroDay}
@@ -405,7 +422,7 @@ export function HeroScene({
               />
             )}
 
-            {/* Pixel-exact SVG Cutout Silhouette Glow Layer */}
+            {/* SILKY-SMOOTH CURVED & FEATHERED OBJECT GLOWS (zero sharp edges or white outlines!) */}
             <svg
               viewBox="0 0 1600 900"
               preserveAspectRatio="none"
@@ -413,87 +430,96 @@ export function HeroScene({
               aria-hidden="true"
             >
               <defs>
-                <filter id="silhouette-aura" x="-25%" y="-25%" width="150%" height="150%">
-                  <feGaussianBlur stdDeviation="8" result="blur" />
-                  <feMerge>
-                    <feMergeNode in="blur" />
-                    <feMergeNode in="blur" />
-                  </feMerge>
+                {/* Soft edge feathering for spotlight masks */}
+                <filter id="feather-cutout" filterUnits="userSpaceOnUse" x="-40" y="-40" width="1680" height="980">
+                  <feGaussianBlur stdDeviation="5.5" />
+                </filter>
+                {/* Lush soft outer aura bloom */}
+                <filter id="soft-aura" filterUnits="userSpaceOnUse" x="-80" y="-80" width="1760" height="1060">
+                  <feGaussianBlur stdDeviation="13" />
                 </filter>
                 {HITBOX_ORDER.map((id) => {
                   const p = activePinMap[id]
                   if (!p) return null
                   return (
-                    <clipPath key={`clip-${id}`} id={`cutout-${id}`}>
-                      <polygon points={toSvgPoints(p.poly)} />
-                    </clipPath>
+                    <mask
+                      key={`mask-${id}`}
+                      id={`soft-mask-${id}`}
+                      maskUnits="userSpaceOnUse"
+                      x="0"
+                      y="0"
+                      width="1600"
+                      height="900"
+                    >
+                      <rect x="0" y="0" width="1600" height="900" fill="black" />
+                      <path
+                        d={smoothClosedPath(p.poly)}
+                        fill="white"
+                        filter="url(#feather-cutout)"
+                      />
+                    </mask>
                   )
                 })}
               </defs>
 
+              {/* Softly feathered outer bloom + naturally illuminated object pixels */}
               {HITBOX_ORDER.map((id) => {
                 const p = activePinMap[id]
                 if (!p) return null
                 const isHovered = hoveredPinId === id || activePin?.id === id
-                const pts = toSvgPoints(p.poly)
+                const smoothD = smoothClosedPath(p.poly)
                 return (
                   <g
                     key={`cutout-fx-${id}`}
                     style={{
                       opacity: isHovered ? 1 : 0,
-                      transition: 'opacity 220ms ease-out',
+                      transition: 'opacity 280ms cubic-bezier(0.22, 1, 0.36, 1)',
                     }}
                   >
-                    <polygon
-                      points={pts}
-                      fill="none"
-                      stroke={p.glowColor}
-                      strokeWidth="12"
-                      strokeLinejoin="round"
-                      filter="url(#silhouette-aura)"
-                      opacity="0.88"
+                    {/* Soft outer warm glow bloom wrapping smoothly around the object */}
+                    <path
+                      d={smoothD}
+                      fill={p.glowColor}
+                      filter="url(#soft-aura)"
+                      opacity={isNight ? 0.42 : 0.34}
                     />
+                    {/* Real object pixels softly illuminated inside feathered mask */}
                     <image
                       href={activeBgSrc}
                       width="1600"
                       height="900"
-                      clipPath={`url(#cutout-${id})`}
+                      mask={`url(#soft-mask-${id})`}
                       preserveAspectRatio="none"
                       style={{
                         filter: isNight
-                          ? 'brightness(1.38) saturate(1.25) contrast(1.06)'
-                          : 'brightness(1.18) saturate(1.22) contrast(1.05)',
+                          ? 'brightness(1.36) saturate(1.22) contrast(1.04)'
+                          : 'brightness(1.16) saturate(1.2) contrast(1.04)',
                         imageRendering: 'pixelated',
                       }}
                     />
-                    <polygon
-                      points={pts}
+                    {/* Gentle blurred colored sheen kissing the curved rim (zero sharp line!) */}
+                    <path
+                      d={smoothD}
                       fill="none"
                       stroke={p.glowColor}
-                      strokeWidth="3.5"
+                      strokeWidth="9"
                       strokeLinejoin="round"
-                      opacity="0.92"
-                    />
-                    <polygon
-                      points={pts}
-                      fill="none"
-                      stroke="#fffaf0"
-                      strokeWidth="1.25"
-                      strokeLinejoin="round"
-                      opacity="0.72"
+                      filter="url(#feather-cutout)"
+                      opacity={isNight ? 0.45 : 0.35}
                     />
                   </g>
                 )
               })}
 
+              {/* Smooth curved invisible hitboxes */}
               {HITBOX_ORDER.map((id) => {
                 const pin = landmarkPins.find((item) => item.id === id)
                 const p = activePinMap[id]
                 if (!pin || !p) return null
                 return (
-                  <polygon
+                  <path
                     key={`hit-${id}`}
-                    points={toSvgPoints(p.poly)}
+                    d={smoothClosedPath(p.poly)}
                     fill="rgba(0,0,0,0.001)"
                     className="pointer-events-auto cursor-pointer"
                     onMouseEnter={() => setHoveredPinId(id)}
@@ -689,7 +715,7 @@ export function HeroScene({
           </div>
         </header>
 
-        {/* Main Center Hero Copy — pointer-events-none + smooth scroll dissolve */}
+        {/* Main Center Hero Copy */}
         <motion.div
           style={{ opacity: copyOpacity, y: copyY }}
           className="hero-landscape-compact pointer-events-none relative z-30 mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-start px-5 pb-28 pt-5 text-center sm:pt-3 lg:pt-2"
@@ -752,7 +778,6 @@ export function HeroScene({
             </button>
           </div>
 
-          {/* Mobile/Tablet Pin Chips */}
           <div className="pointer-events-auto mt-6 flex w-full max-w-md flex-wrap items-center justify-center gap-2 lg:hidden">
             {PORTFOLIO.heroPins.map((pin) => {
               const isMusicPin = pin.action === 'music'
@@ -787,7 +812,6 @@ export function HeroScene({
           </div>
         </motion.div>
 
-        {/* Subtle "scroll to explore" mouse indicator + floating music pill */}
         <motion.div
           style={{ opacity: scrollHintOpacity }}
           className="hero-pin-desktop pointer-events-none absolute bottom-[106px] left-1/2 z-30 hidden -translate-x-1/2 flex-col items-center gap-2 lg:flex"
@@ -810,7 +834,7 @@ export function HeroScene({
           </span>
         </motion.div>
 
-        {/* WAVY CLOUD CURTAIN TRANSITION rising smoothly up on scroll (just like 00:10 in port ex.mov!) */}
+        {/* Wavy Cloud Curtain Transition */}
         <motion.div
           style={{ y: cloudY }}
           className="pointer-events-none absolute inset-x-0 bottom-0 z-[35] w-full overflow-hidden"
@@ -821,13 +845,11 @@ export function HeroScene({
             className="block w-full translate-y-[2px]"
             preserveAspectRatio="none"
           >
-            {/* Outer soft indigo-purple cloud ridge */}
             <path
               d="M0 160 C90 95, 190 95, 270 145 C360 80, 480 85, 570 135 C680 65, 820 75, 910 130 C1020 70, 1140 85, 1240 135 C1320 95, 1390 105, 1440 140 L1440 240 L0 240 Z"
               fill="#31396e"
               opacity="0.72"
             />
-            {/* Solid deep midnight foreground cloud bank blending seamlessly into StorySection */}
             <path
               d="M0 185 C110 130, 230 135, 320 175 C420 120, 560 125, 650 172 C760 118, 900 125, 990 175 C1110 125, 1250 130, 1340 172 C1390 150, 1420 155, 1440 168 L1440 240 L0 240 Z"
               fill="#0d1026"
@@ -835,7 +857,7 @@ export function HeroScene({
           </svg>
         </motion.div>
 
-        {/* SLEEK LEFT SLIDE-OVER GLASS DRAWER when clicking a landmark/pin (like 00:02 & 00:05!) */}
+        {/* Left Slide-Over Glass Drawer */}
         <AnimatePresence>
           {activePin && drawerInfo && (
             <motion.aside
