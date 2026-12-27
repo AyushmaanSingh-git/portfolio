@@ -22,35 +22,120 @@ interface PinPlacement {
   /** Optional horizontal nudge of pill relative to dot (in px) to stay inside edges */
   pillShiftX?: number
   borderColor: string
+  glowColor: string
+  /** Soft radial aura + clickable hitbox over the actual landmark object (% of 16:9 image) */
+  objectBox: { cx: number; cy: number; w: number; h: number }
   useAvatar?: boolean
 }
 
-/**
- * Coordinates measured directly against the 5%-gridded 1600x900 images:
- *  - hero-night-pixel.jpg
- *  - hero-day-pixel.jpg
- * Both pins AND the background image share the exact same computed cover rect,
- * so dots stay LOCKED onto every landmark across every screen aspect ratio!
- */
 const NIGHT_PINS: Record<string, PinPlacement> = {
-  about: { dotX: 16.5, dotY: 39.5, stemLen: 36, borderColor: '#f5a623' },
-  builds: { dotX: 31.8, dotY: 58.2, stemLen: 28, borderColor: '#1ea68f' },
-  stops: { dotX: 15.8, dotY: 78.2, stemLen: 32, borderColor: '#ffc93c' },
-  me: { dotX: 69.0, dotY: 61.5, stemLen: 38, borderColor: '#f7f3e8', useAvatar: true },
-  now: { dotX: 81.2, dotY: 69.5, stemLen: 34, pillShiftX: 10, borderColor: '#d94865' },
-  stack: { dotX: 90.0, dotY: 44.0, stemLen: 38, pillShiftX: -30, borderColor: '#7c73e6' },
+  about: {
+    dotX: 16.5,
+    dotY: 39.5,
+    stemLen: 36,
+    borderColor: '#f5a623',
+    glowColor: 'rgba(245, 166, 35, 0.62)',
+    objectBox: { cx: 16.5, cy: 52.5, w: 23, h: 25 },
+  },
+  builds: {
+    dotX: 31.8,
+    dotY: 58.2,
+    stemLen: 28,
+    borderColor: '#1ea68f',
+    glowColor: 'rgba(46, 224, 194, 0.65)',
+    objectBox: { cx: 31.8, cy: 63.8, w: 12.5, h: 11 },
+  },
+  stops: {
+    dotX: 15.8,
+    dotY: 78.2,
+    stemLen: 32,
+    borderColor: '#ffc93c',
+    glowColor: 'rgba(255, 201, 60, 0.55)',
+    objectBox: { cx: 18, cy: 81, w: 27, h: 18 },
+  },
+  me: {
+    dotX: 69.0,
+    dotY: 61.5,
+    stemLen: 38,
+    borderColor: '#ffc93c',
+    glowColor: 'rgba(255, 214, 102, 0.72)',
+    objectBox: { cx: 69.0, cy: 71.0, w: 6.5, h: 19 },
+    useAvatar: true,
+  },
+  now: {
+    dotX: 81.2,
+    dotY: 69.5,
+    stemLen: 34,
+    pillShiftX: 10,
+    borderColor: '#e04f6e',
+    glowColor: 'rgba(224, 79, 110, 0.66)',
+    objectBox: { cx: 78.5, cy: 76.5, w: 19, h: 16 },
+  },
+  stack: {
+    dotX: 90.0,
+    dotY: 44.0,
+    stemLen: 38,
+    pillShiftX: -30,
+    borderColor: '#867df0',
+    glowColor: 'rgba(134, 125, 240, 0.68)',
+    objectBox: { cx: 90.5, cy: 52.0, w: 9.5, h: 17 },
+  },
 }
 
 const DAY_PINS: Record<string, PinPlacement> = {
-  about: { dotX: 13.0, dotY: 46.5, stemLen: 36, borderColor: '#f5a623' },
-  builds: { dotX: 22.8, dotY: 59.5, stemLen: 30, pillShiftX: 28, borderColor: '#1ea68f' },
-  stops: { dotX: 16.0, dotY: 78.5, stemLen: 30, borderColor: '#ffc93c' },
-  me: { dotX: 69.2, dotY: 65.2, stemLen: 38, borderColor: '#0d1026', useAvatar: true },
-  now: { dotX: 82.5, dotY: 73.5, stemLen: 34, pillShiftX: 6, borderColor: '#d94865' },
-  stack: { dotX: 89.2, dotY: 42.5, stemLen: 38, pillShiftX: -26, borderColor: '#7c73e6' },
+  about: {
+    dotX: 13.0,
+    dotY: 46.5,
+    stemLen: 36,
+    borderColor: '#f5a623',
+    glowColor: 'rgba(255, 190, 64, 0.68)',
+    objectBox: { cx: 12.8, cy: 56.0, w: 19, h: 20 },
+  },
+  builds: {
+    dotX: 22.8,
+    dotY: 59.5,
+    stemLen: 30,
+    pillShiftX: 28,
+    borderColor: '#1ea68f',
+    glowColor: 'rgba(46, 224, 194, 0.65)',
+    objectBox: { cx: 20.5, cy: 63.0, w: 11, h: 9.5 },
+  },
+  stops: {
+    dotX: 16.0,
+    dotY: 78.5,
+    stemLen: 30,
+    borderColor: '#ffc93c',
+    glowColor: 'rgba(255, 214, 92, 0.6)',
+    objectBox: { cx: 17.5, cy: 82.0, w: 26, h: 18 },
+  },
+  me: {
+    dotX: 69.2,
+    dotY: 65.2,
+    stemLen: 38,
+    borderColor: '#0d1026',
+    glowColor: 'rgba(255, 214, 102, 0.72)',
+    objectBox: { cx: 69.2, cy: 74.0, w: 6.5, h: 17 },
+    useAvatar: true,
+  },
+  now: {
+    dotX: 82.5,
+    dotY: 73.5,
+    stemLen: 34,
+    pillShiftX: 6,
+    borderColor: '#e04f6e',
+    glowColor: 'rgba(224, 79, 110, 0.66)',
+    objectBox: { cx: 81.5, cy: 80.0, w: 18.5, h: 15 },
+  },
+  stack: {
+    dotX: 89.2,
+    dotY: 42.5,
+    stemLen: 38,
+    pillShiftX: -26,
+    borderColor: '#867df0',
+    glowColor: 'rgba(134, 125, 240, 0.68)',
+    objectBox: { cx: 89.8, cy: 52.0, w: 11, h: 19 },
+  },
 }
-
-const IMG_ASPECT = 16 / 9
 
 function useCoverRect(containerRef: React.RefObject<HTMLElement | null>) {
   const [rect, setRect] = useState({ left: 0, top: 0, width: 1440, height: 810 })
@@ -63,10 +148,9 @@ function useCoverRect(containerRef: React.RefObject<HTMLElement | null>) {
       const ch = el.clientHeight
       if (cw <= 0 || ch <= 0) return
 
-      // Exact replica of CSS object-cover object-center math (+ tiny 1.03x parallax buffer)
-      const scale = Math.max(cw / (16 * 100), ch / (9 * 100)) * 1.03
-      const width = 16 * 100 * scale
-      const height = 9 * 100 * scale
+      const scale = Math.max(cw / 1600, ch / 900) * 1.03
+      const width = 1600 * scale
+      const height = 900 * scale
       setRect({
         left: (cw - width) / 2,
         top: (ch - height) / 2,
@@ -84,8 +168,6 @@ function useCoverRect(containerRef: React.RefObject<HTMLElement | null>) {
     }
   }, [containerRef])
 
-  // Unused constant referenced for clarity
-  void IMG_ASPECT
   return rect
 }
 
@@ -101,6 +183,7 @@ export function HeroScene({
   const sectionRef = useRef<HTMLElement | null>(null)
   const coverRect = useCoverRect(sectionRef)
   const [activePin, setActivePin] = useState<HeroPin | null>(null)
+  const [hoveredPinId, setHoveredPinId] = useState<string | null>(null)
   const [parallax, setParallax] = useState({ x: 0, y: 0 })
   const [ctaRevving, setCtaRevving] = useState(false)
 
@@ -142,7 +225,7 @@ export function HeroScene({
       id="top"
       className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-[#0d1026]"
     >
-      {/* Desktop/Tablet Shared Image + Pin Cover Stage (100% locked coordinates!) */}
+      {/* Desktop/Tablet Shared Image + Interactive Glow Hitboxes + Locked Pins */}
       <div
         className="pointer-events-none absolute hidden overflow-hidden sm:block"
         style={{
@@ -154,7 +237,7 @@ export function HeroScene({
           transition: 'transform 160ms ease-out',
         }}
       >
-        {/* Night Pixel Scene (Video if configured, else retro pixel image) */}
+        {/* Night Pixel Scene */}
         {VIDEO_ASSETS.heroNight ? (
           <video
             src={VIDEO_ASSETS.heroNight}
@@ -203,11 +286,59 @@ export function HeroScene({
         <DynamicSkyLayer isNight={isNight} variant="hero" />
         <div className="scanlines absolute inset-0 opacity-50" />
 
+        {/* INTERACTIVE OBJECT GLOW AURAS + HITBOXES (glow on object hover OR pill hover!) */}
+        <div className="hero-pin-desktop absolute inset-0 z-10 hidden lg:block">
+          {landmarkPins.map((pin) => {
+            const p = activePinMap[pin.id]
+            if (!p) return null
+            const isHovered = hoveredPinId === pin.id || activePin?.id === pin.id
+            return (
+              <div
+                key={`glow-${pin.id}`}
+                role="button"
+                tabIndex={-1}
+                aria-label={`Inspect ${pin.label}`}
+                onMouseEnter={() => setHoveredPinId(pin.id)}
+                onMouseLeave={() => setHoveredPinId((cur) => (cur === pin.id ? null : cur))}
+                onClick={() => handlePinClick(pin)}
+                className="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full"
+                style={{
+                  left: `${p.objectBox.cx}%`,
+                  top: `${p.objectBox.cy}%`,
+                  width: `${p.objectBox.w}%`,
+                  height: `${p.objectBox.h}%`,
+                }}
+              >
+                {/* Soft feathered warm aura bloom illuminating the landmark */}
+                <span
+                  className="pointer-events-none block h-full w-full rounded-full transition-all duration-300 ease-out"
+                  style={{
+                    opacity: isHovered ? 1 : 0,
+                    transform: isHovered ? 'scale(1.12)' : 'scale(0.9)',
+                    background: `radial-gradient(ellipse at center, ${p.glowColor} 0%, ${p.glowColor.replace(/[\d.]+\)$/, '0.26)')} 44%, rgba(255,255,255,0) 76%)`,
+                    filter: 'blur(8px)',
+                    mixBlendMode: 'screen',
+                  }}
+                />
+                {/* Crisp subtle ring glint at core */}
+                <span
+                  className="pointer-events-none absolute inset-[14%] block rounded-full transition-opacity duration-300"
+                  style={{
+                    opacity: isHovered ? 0.5 : 0,
+                    boxShadow: `0 0 28px 6px ${p.glowColor}`,
+                  }}
+                />
+              </div>
+            )
+          })}
+        </div>
+
         {/* IMAGE-LOCKED DESKTOP LANDMARK PINS — welded to exact pixels of the artwork */}
         <div className="hero-pin-desktop absolute inset-0 z-20 hidden lg:block">
           {landmarkPins.map((pin) => {
             const p = activePinMap[pin.id]
             if (!p) return null
+            const isHovered = hoveredPinId === pin.id || activePin?.id === pin.id
             return (
               <div
                 key={pin.id}
@@ -219,20 +350,29 @@ export function HeroScene({
               >
                 {/* Exact Anchor Dot right on the landmark */}
                 <span
-                  className="absolute -left-1.5 -top-1.5 block h-3 w-3 rounded-full border-2 border-[#f7f3e8] shadow-[0_0_10px_rgba(0,0,0,0.65)]"
-                  style={{ backgroundColor: p.borderColor }}
+                  className={`absolute -left-1.5 -top-1.5 block h-3 w-3 rounded-full border-2 border-[#f7f3e8] transition-all duration-200 ${
+                    isHovered ? 'scale-125' : ''
+                  }`}
+                  style={{
+                    backgroundColor: p.borderColor,
+                    boxShadow: isHovered
+                      ? `0 0 0 4px ${p.glowColor.replace(/[\d.]+\)$/, '0.45)')}, 0 0 16px ${p.glowColor}`
+                      : '0 0 10px rgba(0,0,0,0.65)',
+                  }}
                 />
                 {/* Vertical Stem rising straight up from the dot */}
                 <span
-                  className="pointer-events-none absolute bottom-0 left-[-1px] block w-[2px] opacity-90"
+                  className="pointer-events-none absolute bottom-0 left-[-1px] block w-[2px] transition-all duration-200"
                   style={{
                     height: p.stemLen,
                     backgroundColor: p.borderColor,
+                    opacity: isHovered ? 1 : 0.85,
+                    boxShadow: isHovered ? `0 0 10px ${p.glowColor}` : 'none',
                   }}
                 />
-                {/* Clean Rounded Floating Pill sitting squarely atop the stem */}
+                {/* w-max prevents Safari shrink-wrap text overflow inside 0-width parent! */}
                 <div
-                  className="absolute -translate-x-1/2"
+                  className="absolute w-max -translate-x-1/2"
                   style={{
                     bottom: p.stemLen,
                     left: p.pillShiftX ? `${p.pillShiftX}px` : '0px',
@@ -240,28 +380,32 @@ export function HeroScene({
                 >
                   <button
                     type="button"
+                    onMouseEnter={() => setHoveredPinId(pin.id)}
+                    onMouseLeave={() => setHoveredPinId((cur) => (cur === pin.id ? null : cur))}
                     onClick={() => handlePinClick(pin)}
-                    className="pin-pill flex cursor-pointer items-center gap-2 rounded-full py-1.5 pl-1.5 pr-3.5 text-[13px] font-bold tracking-tight"
+                    className={`pin-pill flex w-max shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full py-1.5 pl-1.5 pr-3.5 text-[13px] font-bold leading-none tracking-tight ${
+                      isHovered ? 'pin-pill-active' : ''
+                    }`}
                     style={{ ['--pin-accent' as string]: p.borderColor }}
                   >
                     {p.useAvatar ? (
                       <img
                         src={avatarUrl}
                         alt=""
-                        className="pixelated h-6 w-6 rounded-full border border-[#0d1026]/20 object-cover"
+                        className="pixelated h-6 w-6 shrink-0 rounded-full border border-[#0d1026]/20 object-cover"
                       />
                     ) : (
                       <span
-                        className="flex h-6 w-6 items-center justify-center rounded-full font-mono text-[10px] font-extrabold shadow-inner"
+                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-[10px] font-extrabold shadow-inner"
                         style={{ backgroundColor: pin.badgeBg, color: pin.badgeText }}
                       >
                         {pin.badge}
                       </span>
                     )}
-                    <span className="whitespace-nowrap">{pin.label}</span>
+                    <span className="shrink-0 whitespace-nowrap">{pin.label}</span>
                     {pin.pillTag && (
                       <span
-                        className="rounded-full px-2 py-0.5 font-mono text-[10px] font-bold leading-none"
+                        className="shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 font-mono text-[10px] font-bold leading-none"
                         style={{ backgroundColor: pin.pillBg, color: pin.pillText }}
                       >
                         {pin.pillTag}
@@ -370,7 +514,7 @@ export function HeroScene({
         </div>
       </header>
 
-      {/* Main Center Hero Copy — Positioned clean & high in the calm starry sky! */}
+      {/* Main Center Hero Copy — clean & high in the calm starry sky */}
       <div className="hero-landscape-compact relative z-20 mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-start px-5 pb-28 pt-5 text-center sm:pt-3 lg:pt-2">
         <p
           className={`font-hand text-[28px] font-semibold leading-none tracking-wide sm:text-[34px] ${
@@ -440,17 +584,17 @@ export function HeroScene({
                 key={pin.id}
                 type="button"
                 onClick={() => handlePinClick(pin)}
-                className="pin-pill inline-flex cursor-pointer items-center gap-1.5 rounded-full py-1 pl-1 pr-2.5 text-[11.5px] font-bold"
+                className="pin-pill inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full py-1 pl-1 pr-2.5 text-[11.5px] font-bold"
               >
                 {isMe ? (
                   <img
                     src={avatarUrl}
                     alt=""
-                    className="pixelated h-5 w-5 rounded-full object-cover"
+                    className="pixelated h-5 w-5 shrink-0 rounded-full object-cover"
                   />
                 ) : (
                   <span
-                    className="flex h-5 w-5 items-center justify-center rounded-full font-mono text-[9px] font-extrabold"
+                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[9px] font-extrabold"
                     style={{ backgroundColor: pin.badgeBg, color: pin.badgeText }}
                   >
                     {isMusicPin ? (
@@ -460,10 +604,12 @@ export function HeroScene({
                     )}
                   </span>
                 )}
-                <span>{isMusicPin && musicPlaying ? 'Playing' : pin.label}</span>
+                <span className="shrink-0 whitespace-nowrap">
+                  {isMusicPin && musicPlaying ? 'Playing' : pin.label}
+                </span>
                 {pin.pillTag && (
                   <span
-                    className="rounded-full px-1.5 py-0.5 font-mono text-[9px] font-bold leading-none"
+                    className="shrink-0 whitespace-nowrap rounded-full px-1.5 py-0.5 font-mono text-[9px] font-bold leading-none"
                     style={{ backgroundColor: pin.pillBg, color: pin.pillText }}
                   >
                     {pin.pillTag}
@@ -475,18 +621,20 @@ export function HeroScene({
         </div>
       </div>
 
-      {/* Desktop Floating Music Pill (centered cleanly above bottom dock over bay) */}
+      {/* Desktop Floating Music Pill */}
       <div className="hero-pin-desktop pointer-events-auto absolute bottom-[106px] left-1/2 z-30 hidden -translate-x-1/2 lg:block">
         <button
           type="button"
           onClick={onToggleMusic}
-          className="pin-pill flex cursor-pointer items-center gap-2 rounded-full py-1.5 pl-1.5 pr-4 text-[13px] font-bold"
+          className="pin-pill flex w-max shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full py-1.5 pl-1.5 pr-4 text-[13px] font-bold"
           style={{ ['--pin-accent' as string]: '#8b80f0' }}
         >
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#7367d8] text-white">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#7367d8] text-white">
             {musicPlaying ? <Volume2 className="h-3.5 w-3.5" /> : <Music2 className="h-3.5 w-3.5" />}
           </span>
-          <span>{musicPlaying ? 'Playing midnight synth…' : musicPin.label}</span>
+          <span className="shrink-0 whitespace-nowrap">
+            {musicPlaying ? 'Playing midnight synth…' : musicPin.label}
+          </span>
         </button>
       </div>
 
@@ -496,7 +644,7 @@ export function HeroScene({
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <span
-                className="flex h-7 w-7 items-center justify-center rounded-full font-mono text-[11px] font-extrabold"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-extrabold"
                 style={{ backgroundColor: activePin.badgeBg, color: activePin.badgeText }}
               >
                 {activePin.badge}

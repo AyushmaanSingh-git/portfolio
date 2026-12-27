@@ -79,11 +79,13 @@ body {
   transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
 }
 
-.pin-pill:hover {
+.pin-pill:hover,
+.pin-pill-active {
   transform: translateY(-3px) scale(1.04);
   box-shadow:
     0 16px 32px rgba(7, 10, 28, 0.55),
-    0 0 0 3px rgba(255, 201, 60, 0.45);
+    0 0 0 3px var(--pin-accent, rgba(255, 201, 60, 0.55)),
+    0 0 22px var(--pin-accent, rgba(255, 201, 60, 0.45));
 }
 
 /* Original hand-painted highlighter markers */
