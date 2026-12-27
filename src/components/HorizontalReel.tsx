@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect } from 'react'
-import { motion, useScroll, useTransform, useMotionValueEvent } from 'framer-motion'
+import { motion, AnimatePresence, useScroll, useTransform, useMotionValueEvent } from 'framer-motion'
 import {
   Sun,
   Moon,
@@ -8,19 +8,20 @@ import {
   MessageSquare,
   ArrowUpRight,
   Disc3,
-  ChevronLeft,
-  ChevronRight,
   Mail,
   Copy,
   Check,
   Code2,
   Briefcase,
   Camera,
+  Aperture,
 } from 'lucide-react'
 import { PORTFOLIO, VIDEO_ASSETS, type ProjectItem } from '../data/portfolio'
 import { DynamicSkyLayer } from './DynamicSkyLayer'
 import { JdmCarRig } from './JdmCarRig'
 import { SonyWx150Viewer } from './SonyWx150Viewer'
+import { AyushmaanHero3D } from './AyushmaanHero3D'
+import { RpmShifterGauge } from './RpmShifterGauge'
 
 interface HorizontalReelProps {
   isNight: boolean
@@ -29,18 +30,28 @@ interface HorizontalReelProps {
   onToggleMusic: () => void
   onOpenAsk: () => void
   onOpenResume: () => void
+  onOpenCamera: () => void
   onSelectProject: (p: ProjectItem) => void
 }
 
 const CHAPTERS = [
-  { id: '00', label: 'Intro', at: 0.0 },
-  { id: '01', label: 'About', at: 0.25 },
-  { id: '02', label: 'Work', at: 0.43 },
-  { id: '03', label: 'Journey', at: 0.59 },
-  { id: '04', label: 'Toolkit', at: 0.72 },
-  { id: '05', label: 'WX150', at: 0.85 },
-  { id: '06', label: 'Contact', at: 0.99 },
+  { id: '00', label: 'Intro' },
+  { id: '01', label: 'About' },
+  { id: '02', label: 'Work' },
+  { id: '03', label: 'Gearbox' },
+  { id: '04', label: 'Toolkit' },
+  { id: '05', label: 'WX150' },
+  { id: '06', label: 'Contact' },
 ]
+
+// Piecewise scroll timeline (outer container is 860vh tall):
+//   0.00 -> 0.06  : Hero showcase (Panel 00 holds flush at 0)
+//   0.06 -> 0.34  : Horizontal glide Panel 00 -> Panel 03 (passes About & Work)
+//   0.34 -> 0.68  : Panel 03 Gearbox HOLD — scrolling drives car through ALL 7 gears (0 -> 6)!
+//   0.68 -> 1.00  : Horizontal glide Panel 03 -> Panel 06 (passes Toolkit, WX150, Contact)
+const T_HERO_END = 0.06
+const T_GEAR_START = 0.34
+const T_GEAR_END = 0.68
 
 export function HorizontalReel({
   isNight,
@@ -49,16 +60,28 @@ export function HorizontalReel({
   onToggleMusic,
   onOpenAsk,
   onOpenResume,
+  onOpenCamera,
   onSelectProject,
 }: HorizontalReelProps) {
   const outerRef = useRef<HTMLDivElement | null>(null)
   const reelRef = useRef<HTMLDivElement | null>(null)
+  const panelRefs = useRef<(HTMLElement | null)[]>([])
+
   const [maxTranslate, setMaxTranslate] = useState(4600)
+  const [journeyOffset, setJourneyOffset] = useState(2400)
+  const [panelOffsets, setPanelOffsets] = useState<number[]>([0, 1440, 2390, 3456, 4896, 5760, 6998])
+
   const [activeChapter, setActiveChapter] = useState(0)
   const [carMoving, setCarMoving] = useState(false)
   const [carDir, setCarDir] = useState<1 | -1>(1)
   const [burstKey, setBurstKey] = useState(0)
-  const [stopIdx, setStopIdx] = useState(0)
+
+  // Live scroll-driven gearbox state (0.0 -> 6.0)
+  const [gearFloat, setGearFloat] = useState(0)
+  const [gearIdx, setGearIdx] = useState(0)
+  const [journeyMoving, setJourneyMoving] = useState(false)
+  const prevGearIdxRef = useRef(0)
+
   const [hoveredWork, setHoveredWork] = useState<ProjectItem | null>(null)
   const [workFilter, setWorkFilter] = useState<(typeof PORTFOLIO.work.categories)[number]>('All')
   const [copied, setCopied] = useState(false)
@@ -72,6 +95,9 @@ export function HorizontalReel({
       if (!reelRef.current) return
       const extra = Math.max(0, reelRef.current.scrollWidth - window.innerWidth)
       setMaxTranslate(extra)
+      const offsets = panelRefs.current.map((el) => el?.offsetLeft ?? 0)
+      setPanelOffsets(offsets)
+      if (offsets[3] !== undefined) setJourneyOffset(offsets[3])
     }
     measure()
     window.addEventListener('resize', measure)
@@ -88,37 +114,117 @@ export function HorizontalReel({
     offset: ['start start', 'end end'],
   })
 
-  // Main Left -> Right cinema rail
-  const reelX = useTransform(scrollYProgress, [0, 1], [0, -maxTranslate])
+  const stops = PORTFOLIO.journey.stops
+  const maxGearIdx = stops.length - 1
+  const gearLabels = stops.map((s) => s.gear)
 
-  // Opening camera zoom & pan choreography inside Panel 00 (inspired by ex 3d.mov 00:01–00:09!)
-  const heroZoomScale = useTransform(scrollYProgress, [0, 0.08, 0.16, 0.24], [1.0, 1.38, 1.48, 1.15])
-  const heroPanX = useTransform(scrollYProgress, [0, 0.08, 0.16, 0.24], ['0%', '14%', '-14%', '-6%'])
-  const heroPanY = useTransform(scrollYProgress, [0, 0.08, 0.16, 0.24], ['0%', '2%', '-10%', '-2%'])
-  const introTitleOp = useTransform(scrollYProgress, [0, 0.055], [1, 0])
-  const focusGarageOp = useTransform(scrollYProgress, [0.055, 0.08, 0.115, 0.13], [0, 1, 1, 0])
-  const focusMeOp = useTransform(scrollYProgress, [0.13, 0.155, 0.195, 0.215], [0, 1, 1, 0])
+  // Main Left -> Right cinema rail with clean hold on Panel 03 so scroll drives every gear!
+  const reelX = useTransform(
+    scrollYProgress,
+    [0, T_HERO_END, T_GEAR_START, T_GEAR_END, 1],
+    [0, 0, -journeyOffset, -journeyOffset, -maxTranslate],
+  )
+
+  // Subtle depth zoom on Hero backdrop as user begins scrolling
+  const heroZoomScale = useTransform(scrollYProgress, [0, 0.14], [1.0, 1.1])
+
+  // Continuous gearbox car progress inside Panel 03
+  const gearFloatMV = useTransform(scrollYProgress, [T_GEAR_START, T_GEAR_END], [0, maxGearIdx], {
+    clamp: true,
+  })
+  const carJourneyLeft = useTransform(gearFloatMV, [0, maxGearIdx], ['10%', '86%'])
+  const journeyBgX = useTransform(gearFloatMV, [0, maxGearIdx], ['0%', '-6%'])
+  const gearProgressFill = useTransform(gearFloatMV, [0, maxGearIdx], ['0%', '100%'])
 
   // Global mini JDM coupe scrubber sliding along bottom hairline road 0% -> 100%
   const scrubberLeft = useTransform(scrollYProgress, [0, 1], ['2%', '96%'])
   const scrubberFill = useTransform(scrollYProgress, [0, 1], ['0%', '100%'])
 
+  const progressForChapter = (idx: number): number => {
+    if (idx <= 0) return 0
+    if (idx === 3) return T_GEAR_START
+    if (idx >= CHAPTERS.length - 1) return 1
+    const offset = panelOffsets[idx] ?? 0
+    if (idx < 3) {
+      const ratio = journeyOffset > 0 ? Math.min(1, offset / journeyOffset) : 0
+      return T_HERO_END + ratio * (T_GEAR_START - T_HERO_END)
+    }
+    const span = Math.max(1, maxTranslate - journeyOffset)
+    const ratio = Math.min(1, Math.max(0, (offset - journeyOffset) / span))
+    return T_GEAR_END + ratio * (1 - T_GEAR_END)
+  }
+
   useMotionValueEvent(scrollYProgress, 'change', (v) => {
-    setCarDir(v >= prevScrollRef.current ? 1 : -1)
+    const dir: 1 | -1 = v >= prevScrollRef.current ? 1 : -1
+    setCarDir(dir)
     prevScrollRef.current = v
     setCarMoving(true)
-    if (moveTimer.current) window.clearTimeout(moveTimer.current)
-    moveTimer.current = window.setTimeout(() => setCarMoving(false), 160)
 
-    let next = 0
-    for (let i = 0; i < CHAPTERS.length; i++) {
-      if (v >= CHAPTERS[i].at - 0.04) next = i
-    }
-    if (next !== activeChapter) {
-      setActiveChapter(next)
+    const inJourney = v >= T_GEAR_START - 0.005 && v <= T_GEAR_END + 0.005
+    setJourneyMoving(inJourney)
+
+    if (moveTimer.current) window.clearTimeout(moveTimer.current)
+    moveTimer.current = window.setTimeout(() => {
+      setCarMoving(false)
+      setJourneyMoving(false)
+    }, 170)
+
+    // Update live gear float & active gear index continuously from scroll
+    const rawGear =
+      v <= T_GEAR_START
+        ? 0
+        : v >= T_GEAR_END
+          ? maxGearIdx
+          : ((v - T_GEAR_START) / (T_GEAR_END - T_GEAR_START)) * maxGearIdx
+    setGearFloat(rawGear)
+    const nextGear = Math.min(maxGearIdx, Math.max(0, Math.round(rawGear)))
+    if (nextGear !== prevGearIdxRef.current) {
+      prevGearIdxRef.current = nextGear
+      setGearIdx(nextGear)
       setBurstKey((k) => k + 1)
     }
+
+    // Track active chapter indicator
+    let nextCh = 0
+    if (v >= T_GEAR_END + 0.01) {
+      const span = Math.max(1, maxTranslate - journeyOffset)
+      const currentX = journeyOffset + ((v - T_GEAR_END) / (1 - T_GEAR_END)) * span
+      for (let i = 4; i < CHAPTERS.length; i++) {
+        if (currentX >= (panelOffsets[i] ?? Infinity) - window.innerWidth * 0.45) nextCh = i
+      }
+    } else if (v >= T_GEAR_START - 0.02) {
+      nextCh = 3
+    } else if (v >= T_HERO_END) {
+      const currentX = ((v - T_HERO_END) / (T_GEAR_START - T_HERO_END)) * journeyOffset
+      for (let i = 1; i <= 2; i++) {
+        if (currentX >= (panelOffsets[i] ?? Infinity) - window.innerWidth * 0.4) nextCh = i
+      }
+    }
+    if (nextCh !== activeChapter) setActiveChapter(nextCh)
   })
+
+  useEffect(() => {
+    return () => {
+      if (moveTimer.current) window.clearTimeout(moveTimer.current)
+    }
+  }, [])
+
+  const jumpToProgress = (targetProgress: number) => {
+    if (!outerRef.current) return
+    const top = outerRef.current.offsetTop
+    const scrollable = outerRef.current.offsetHeight - window.innerHeight
+    window.scrollTo({ top: top + targetProgress * scrollable, behavior: 'smooth' })
+  }
+
+  const jumpToChapter = (idx: number) => {
+    jumpToProgress(progressForChapter(idx))
+  }
+
+  const jumpToGear = (idx: number) => {
+    const clamped = Math.max(0, Math.min(maxGearIdx, idx))
+    const p = T_GEAR_START + (clamped / maxGearIdx) * (T_GEAR_END - T_GEAR_START)
+    jumpToProgress(p)
+  }
 
   // Keyboard Left/Right + social shortcuts
   useEffect(() => {
@@ -139,14 +245,6 @@ export function HorizontalReel({
     return () => window.removeEventListener('keydown', onKey)
   })
 
-  const jumpToChapter = (idx: number) => {
-    if (!outerRef.current) return
-    const targetProgress = CHAPTERS[idx].at
-    const top = outerRef.current.offsetTop
-    const scrollable = outerRef.current.offsetHeight - window.innerHeight
-    window.scrollTo({ top: top + targetProgress * scrollable, behavior: 'smooth' })
-  }
-
   const copyEmail = async () => {
     try {
       await navigator.clipboard.writeText(PORTFOLIO.brand.email)
@@ -162,17 +260,17 @@ export function HorizontalReel({
       ? PORTFOLIO.work.projects
       : PORTFOLIO.work.projects.filter((p) => p.category === workFilter)
 
-  const currentStop = PORTFOLIO.journey.stops[stopIdx]
+  const currentGear = stops[gearIdx]
   const off = PORTFOLIO.offHours
 
   return (
-    <div ref={outerRef} className="relative hidden lg:block" style={{ height: '620vh' }}>
-      {/* Quiet Fixed Top Bar (minimal ex 3d.mov restraint) */}
+    <div ref={outerRef} className="relative hidden lg:block" style={{ height: '860vh' }}>
+      {/* Quiet Fixed Top Bar */}
       <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex items-center justify-between px-8 py-5">
         <button
           type="button"
           onClick={() => jumpToChapter(0)}
-          className="pointer-events-auto flex cursor-pointer items-center gap-3 group"
+          className="pointer-events-auto group flex cursor-pointer items-center gap-3"
         >
           <img
             src="/images/avatar-pixel.jpg"
@@ -190,6 +288,14 @@ export function HorizontalReel({
         </button>
 
         <nav className="pointer-events-auto flex items-center gap-5 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#e6eaf5]">
+          <button
+            type="button"
+            onClick={onOpenCamera}
+            className="inline-flex cursor-pointer items-center gap-1.5 text-[#ff94ab] transition hover:text-[#ffc93c]"
+          >
+            <Aperture className="h-3.5 w-3.5" />
+            <span>Snap</span>
+          </button>
           <button
             type="button"
             onClick={onToggleTheme}
@@ -233,11 +339,14 @@ export function HorizontalReel({
           className="flex h-full w-max items-stretch will-change-transform"
         >
           {/* ================================================================ */}
-          {/* PANEL 00 — Full-Bleed Pixel Touge Camera-Zoom Opening (135vw)    */}
+          {/* PANEL 00 — Original JDM Touge Backdrop + 3D Ayushmaan Centerpiece */}
           {/* ================================================================ */}
-          <section className="relative flex h-full w-[135vw] shrink-0 items-center justify-center overflow-hidden border-r border-white/10">
+          <section
+            ref={(el) => { panelRefs.current[0] = el }}
+            className="relative flex h-full w-[100vw] shrink-0 items-center overflow-hidden border-r border-white/10"
+          >
             <motion.div
-              style={{ scale: heroZoomScale, x: heroPanX, y: heroPanY }}
+              style={{ scale: heroZoomScale }}
               className="pointer-events-none absolute inset-0 origin-center"
             >
               {VIDEO_ASSETS.heroNight ? (
@@ -269,48 +378,69 @@ export function HorizontalReel({
                 />
               )}
               <DynamicSkyLayer isNight={isNight} variant="hero" />
-              <div className="scanlines absolute inset-0 opacity-35" />
+              <div className="scanlines absolute inset-0 opacity-30" />
             </motion.div>
 
-            {/* Subtle dark vignette for razor-sharp minimal editorial text */}
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0d1026]/45 via-transparent to-[#0d1026]/72" />
+            {/* Atmospheric scrim keeping original JDM garage & cars vividly visible */}
+            <div
+              className={`pointer-events-none absolute inset-0 transition-opacity duration-700 ${
+                isNight
+                  ? 'bg-gradient-to-r from-[#0d1026]/82 via-[#0d1026]/32 to-[#0d1026]/28'
+                  : 'bg-gradient-to-r from-[#0d1026]/58 via-[#0d1026]/12 to-transparent'
+              }`}
+            />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#0d1026]/85 to-transparent" />
 
-            {/* Opening Quiet Center Title (no pill clutter!) */}
-            <motion.div
-              style={{ opacity: introTitleOp }}
-              className="pointer-events-none relative z-10 max-w-3xl -translate-x-[17vw] text-center"
-            >
-              <p className="font-hand text-[34px] text-[#ffc93c] drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
-                hey, Ayushmaan here
-              </p>
-              <h1
-                className={`mt-1 font-display text-[clamp(3.2rem,7vw,5.8rem)] font-bold leading-[0.98] tracking-[-0.04em] ${
-                  isNight
-                    ? 'text-[#f7f3e8] drop-shadow-[0_6px_28px_rgba(0,0,0,0.85)]'
-                    : 'text-[#0d1026] drop-shadow-[0_2px_20px_rgba(255,248,232,0.95)]'
-                }`}
-              >
-                Ayushmaan Singh
-              </h1>
-              <p
-                className={`mx-auto mt-4 max-w-lg text-[16px] font-medium leading-relaxed ${
-                  isNight
-                    ? 'text-[#eef1fa]/90 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]'
-                    : 'inline-block rounded-full bg-[#f7f3e8]/80 px-5 py-1.5 text-[#141938] backdrop-blur-sm'
-                }`}
-              >
-                1st-year B.Tech CSE undergrad at Graphic Era, Dehradun — C, Python, software &amp; late-night JDM aesthetics.
-              </p>
-              <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.28em] text-[#ffc93c]">
-                scroll down to move right →
-              </p>
-            </motion.div>
+            <div className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-12 items-center gap-8 px-12 pt-10">
+              {/* Left Editorial Intro */}
+              <div className="col-span-6 text-left">
+                <p className="font-hand text-[32px] text-[#ffc93c] drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
+                  hey, Ayushmaan here
+                </p>
+                <h1 className="mt-1 font-display text-[clamp(3.2rem,5.4vw,5rem)] font-bold leading-[0.98] tracking-[-0.04em] text-[#f7f3e8] drop-shadow-[0_6px_26px_rgba(0,0,0,0.75)]">
+                  Ayushmaan<br />Singh
+                </h1>
+                <p className="mt-4 max-w-md text-[15px] font-medium leading-relaxed text-[#eef1fa]/92 drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
+                  1st-year B.Tech CSE undergrad at Graphic Era, Dehradun — C, Python, software &amp; late-night JDM aesthetics.
+                </p>
+
+                <div className="mt-7 flex flex-wrap items-center gap-3.5">
+                  <button
+                    type="button"
+                    onClick={() => jumpToChapter(3)}
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#ffc93c] px-5 py-2.5 font-mono text-xs font-extrabold uppercase tracking-wider text-[#0d1026] shadow-xl transition hover:brightness-105"
+                  >
+                    <span>Start the drive →</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onOpenCamera}
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#f7f3e8]/45 bg-[#0d1026]/65 px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#f7f3e8] backdrop-blur-sm transition hover:border-[#e04f6e] hover:text-[#ff94ab]"
+                  >
+                    <Aperture className="h-3.5 w-3.5" />
+                    <span>Shutter</span>
+                  </button>
+                </div>
+
+                <p className="mt-8 font-mono text-[10.5px] uppercase tracking-[0.26em] text-[#ffc93c]/90">
+                  scroll down to move right →
+                </p>
+              </div>
+
+              {/* Right 3D Character Centerpiece floating directly over the JDM Touge */}
+              <div className="col-span-6 flex justify-center">
+                <AyushmaanHero3D isNight={isNight} />
+              </div>
+            </div>
           </section>
 
           {/* ================================================================ */}
-          {/* PANEL 01 — Résumé & Story (ex 3d.mov hairline column)            */}
+          {/* PANEL 01 — Résumé & Story                                        */}
           {/* ================================================================ */}
-          <section className="flex h-full w-[66vw] shrink-0 flex-col justify-center border-r border-white/12 px-16 py-24">
+          <section
+            ref={(el) => { panelRefs.current[1] = el }}
+            className="flex h-full w-[66vw] shrink-0 flex-col justify-center border-r border-white/12 px-16 py-24"
+          >
             <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#ffc93c]">
               01 · About &amp; Résumé
             </p>
@@ -323,7 +453,6 @@ export function HorizontalReel({
               <span className="text-[#ffc93c]">Python</span>. All experience entries below are clean templates ready to fill in later.
             </p>
 
-            {/* Minimal Hairline Timeline (just like 00:02–00:08 of ex 3d.mov!) */}
             <div className="mt-10 max-w-xl space-y-6 border-l border-white/20 pl-6">
               <div>
                 <p className="font-mono text-[10px] uppercase tracking-widest text-[#ffc93c]">2026 — PRESENT</p>
@@ -364,9 +493,12 @@ export function HorizontalReel({
           </section>
 
           {/* ================================================================ */}
-          {/* PANEL 02 — Selected Work (Minimal Underlined Rows + Hover Preview)*/}
+          {/* PANEL 02 — Selected Work                                         */}
           {/* ================================================================ */}
-          <section className="flex h-full w-[74vw] shrink-0 flex-col justify-center border-r border-white/12 px-16 py-24">
+          <section
+            ref={(el) => { panelRefs.current[2] = el }}
+            className="flex h-full w-[74vw] shrink-0 flex-col justify-center border-r border-white/12 px-16 py-24"
+          >
             <div className="flex items-end justify-between gap-6">
               <div>
                 <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#2fd3b6]">
@@ -395,7 +527,6 @@ export function HorizontalReel({
             </div>
 
             <div className="mt-10 grid grid-cols-12 items-start gap-10">
-              {/* Hairline Underlined Rows (signature ex 3d.mov aesthetic!) */}
               <div className="col-span-7 divide-y divide-white/15 border-t border-b border-white/15">
                 {filteredProjects.map((project) => {
                   const isHov = hoveredWork?.id === project.id
@@ -424,7 +555,6 @@ export function HorizontalReel({
                 })}
               </div>
 
-              {/* Floating Row-Hover Preview Card */}
               <div className="col-span-5">
                 {(() => {
                   const p = hoveredWork ?? filteredProjects[0]
@@ -461,89 +591,146 @@ export function HorizontalReel({
           </section>
 
           {/* ================================================================ */}
-          {/* PANEL 03 — Sunset Highway Journey (Interactive 7-Stop Strip)     */}
+          {/* PANEL 03 — Scroll-Driven Gearbox (NO arrows! RPM + H-Shifter!)   */}
           {/* ================================================================ */}
-          <section className="flex h-full w-[76vw] shrink-0 flex-col justify-center border-r border-white/12 px-16 py-20">
-            <div className="flex items-end justify-between">
-              <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#e99824]">
-                  03 · The Journey (Template)
-                </p>
-                <h2 className="mt-2 font-display text-5xl font-bold tracking-[-0.03em] text-[#f7f3e8]">
-                  One chapter at a time.
-                </h2>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setStopIdx((i) => Math.max(0, i - 1))}
-                  disabled={stopIdx === 0}
-                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/25 text-[#f7f3e8] hover:border-[#ffc93c] disabled:opacity-35"
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setStopIdx((i) => Math.min(PORTFOLIO.journey.stops.length - 1, i + 1))}
-                  disabled={stopIdx === PORTFOLIO.journey.stops.length - 1}
-                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[#ffc93c] text-[#0d1026] disabled:opacity-40"
-                >
-                  <ChevronRight className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-
-            <div className="relative mt-6 overflow-hidden rounded-3xl border-2 border-[#f7f3e8]/85 shadow-2xl">
-              <div className="relative aspect-[16/7.6] w-full overflow-hidden">
-                <img
-                  src="/images/journey-bg-pixel.jpg"
-                  alt="Sunset Japanese coastal highway pixel art"
-                  className="pixelated h-full w-full object-cover object-bottom"
-                />
-                <motion.div
-                  animate={{ left: `clamp(12%, ${currentStop.position}%, 86%)` }}
-                  transition={{ type: 'spring', stiffness: 150, damping: 22 }}
-                  className="pointer-events-none absolute bottom-[10%] z-20 w-[20%] max-w-[200px] -translate-x-1/2"
-                >
-                  <JdmCarRig moving={false} direction={1} burstKey={stopIdx} isNight={isNight} />
-                </motion.div>
-
-                <div className="absolute right-6 top-6 w-[320px] rounded-2xl border border-white/20 bg-[#111633]/92 p-5 backdrop-blur-md">
-                  <span className="rounded-full bg-[#ffc93c] px-2.5 py-0.5 font-mono text-[10px] font-extrabold text-[#0d1026]">
-                    {currentStop.year}
-                  </span>
-                  <h3 className="mt-3 font-display text-2xl font-bold text-[#f7f3e8]">
-                    {currentStop.title}
-                  </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#cfd4e6]">
-                    {currentStop.description}
+          <section
+            ref={(el) => { panelRefs.current[3] = el }}
+            className="flex h-full w-[100vw] shrink-0 flex-col justify-center border-r border-white/12 px-14 pt-16 pb-16"
+          >
+            <div className="mx-auto w-full max-w-6xl">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#e99824]">
+                    {PORTFOLIO.journey.eyebrow}
+                  </p>
+                  <h2 className="mt-1.5 font-display text-4xl font-bold tracking-[-0.03em] text-[#f7f3e8] xl:text-5xl">
+                    Shift through the chapters.
+                  </h2>
+                  <p className="mt-1 font-mono text-[11px] text-[#9aa3c2]">
+                    Keep scrolling — every gear from 1st through Overdrive advances automatically.
                   </p>
                 </div>
-              </div>
-            </div>
 
-            <div className="mt-4 flex items-center gap-2">
-              {PORTFOLIO.journey.stops.map((s, idx) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => setStopIdx(idx)}
-                  className={`cursor-pointer rounded-full border px-3 py-1 font-mono text-[10px] font-bold transition ${
-                    idx === stopIdx
-                      ? 'border-[#ffc93c] bg-[#ffc93c] text-[#0d1026]'
-                      : 'border-white/20 text-[#b8bfd6] hover:border-white/50'
-                  }`}
-                >
-                  {s.year}
-                </button>
-              ))}
+                {/* Live Analog RPM Tachometer + H-Pattern Gear Shifter */}
+                <RpmShifterGauge
+                  gearFloat={gearFloat}
+                  gearIndex={gearIdx}
+                  gearLabels={gearLabels}
+                />
+              </div>
+
+              <div className="relative mt-5 overflow-hidden rounded-3xl border-2 border-[#f7f3e8]/85 shadow-2xl">
+                <div className="relative aspect-[16/7.0] w-full overflow-hidden">
+                  <motion.div
+                    style={{ x: journeyBgX }}
+                    className="absolute inset-y-0 -left-[1%] w-[108%]"
+                  >
+                    {VIDEO_ASSETS.journeyBg ? (
+                      <video
+                        src={VIDEO_ASSETS.journeyBg}
+                        poster="/images/journey-bg-pixel.jpg"
+                        autoPlay loop muted playsInline
+                        className="h-full w-full object-cover object-bottom"
+                      />
+                    ) : (
+                      <img
+                        src="/images/journey-bg-pixel.jpg"
+                        alt="Sunset Japanese coastal highway pixel art"
+                        className="pixelated h-full w-full object-cover object-bottom"
+                      />
+                    )}
+                    <DynamicSkyLayer isNight={isNight} variant="journey" />
+                    <div className="scanlines absolute inset-0 opacity-30" />
+                  </motion.div>
+
+                  {/* Scroll-synced Coupe cruising through Gears 1 -> Overdrive */}
+                  <motion.div
+                    style={{ left: carJourneyLeft }}
+                    className="pointer-events-none absolute bottom-[10%] z-20 w-[18%] max-w-[200px] -translate-x-1/2"
+                  >
+                    <JdmCarRig
+                      moving={journeyMoving}
+                      direction={carDir}
+                      burstKey={burstKey}
+                      isNight={isNight}
+                    />
+                  </motion.div>
+
+                  {/* Active Gear Milestone Card (smooth swap as each gear engages!) */}
+                  <div className="absolute right-6 top-6 z-30 w-[330px]">
+                    <AnimatePresence mode="wait">
+                      <motion.div
+                        key={currentGear.id}
+                        initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                        transition={{ duration: 0.22 }}
+                        className="rounded-2xl border border-white/20 bg-[#111633]/92 p-5 shadow-2xl backdrop-blur-md"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="rounded-full bg-[#ffc93c] px-2.5 py-0.5 font-mono text-[10px] font-extrabold text-[#0d1026]">
+                            {currentGear.year}
+                          </span>
+                          <span className="font-mono text-[10px] uppercase tracking-widest text-[#9aa3c2]">
+                            {currentGear.location}
+                          </span>
+                        </div>
+                        <h3 className="mt-3 font-display text-2xl font-bold text-[#f7f3e8]">
+                          {currentGear.title}
+                        </h3>
+                        <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-[#ffc93c]">
+                          {currentGear.subtitle}
+                        </p>
+                        <p className="mt-2 text-xs leading-relaxed text-[#cfd4e6]">
+                          {currentGear.description}
+                        </p>
+                      </motion.div>
+                    </AnimatePresence>
+                  </div>
+                </div>
+              </div>
+
+              {/* Clean Gear Indicator Strip (no Prev/Next arrows — scroll drives it, click optional) */}
+              <div className="mt-4 flex items-center gap-3">
+                <div className="relative flex flex-1 items-center justify-between rounded-full border border-white/15 bg-[#111633]/90 px-4 py-2">
+                  <div className="pointer-events-none absolute inset-x-8 top-1/2 h-[2px] -translate-y-1/2 bg-white/12">
+                    <motion.div
+                      style={{ width: gearProgressFill }}
+                      className="h-full bg-gradient-to-r from-[#ffc93c] via-[#1ea68f] to-[#e04f6e]"
+                    />
+                  </div>
+                  {stops.map((s, idx) => {
+                    const isActive = idx === gearIdx
+                    const isPassed = idx < gearIdx
+                    return (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => jumpToGear(idx)}
+                        className={`relative z-10 cursor-pointer rounded-full border px-3 py-1 font-mono text-[10px] font-bold transition ${
+                          isActive
+                            ? 'border-[#ffc93c] bg-[#ffc93c] text-[#0d1026] shadow-[0_0_12px_rgba(255,201,60,0.45)]'
+                            : isPassed
+                              ? 'border-[#ffc93c]/60 bg-[#1c244f] text-[#ffc93c]'
+                              : 'border-white/20 bg-[#111633] text-[#9aa3c2] hover:border-white/50 hover:text-white'
+                        }`}
+                      >
+                        {s.year}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
             </div>
           </section>
 
           {/* ================================================================ */}
-          {/* PANEL 04 — Real GitHub Toolkit                                   */}
+          {/* PANEL 04 — Real GitHub Toolkit (flat clean hover, no pop-out!)   */}
           {/* ================================================================ */}
-          <section className="flex h-full w-[60vw] shrink-0 flex-col justify-center border-r border-white/12 px-16 py-24">
+          <section
+            ref={(el) => { panelRefs.current[4] = el }}
+            className="flex h-full w-[60vw] shrink-0 flex-col justify-center border-r border-white/12 px-16 py-24"
+          >
             <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#a78bfa]">
               04 · Toolkit &amp; Rig
             </p>
@@ -551,7 +738,7 @@ export function HorizontalReel({
               Stack &amp; tools.
             </h2>
             <p className="mt-3 max-w-lg text-sm text-[#b8bfd6]">
-              Real languages, editors, and media tools pulled directly from GitHub (`AyushmaanSingh-git`).
+              Real languages, editors, and media tools pulled directly from GitHub (AyushmaanSingh-git).
             </p>
 
             <div className="mt-8 grid max-w-2xl grid-cols-4 gap-3.5">
@@ -560,7 +747,7 @@ export function HorizontalReel({
                   key={tool.name}
                   type="button"
                   onClick={() => setSelectedTool(tool)}
-                  className={`group flex cursor-pointer flex-col items-start rounded-2xl border p-4 text-left transition hover:-translate-y-1 ${
+                  className={`flex cursor-pointer flex-col items-start rounded-2xl border p-4 text-left transition-colors ${
                     selectedTool?.name === tool.name
                       ? 'border-[#ffc93c] bg-[#1a224d]'
                       : 'border-white/15 bg-[#141938]/80 hover:border-white/40'
@@ -582,18 +769,19 @@ export function HorizontalReel({
           </section>
 
           {/* ================================================================ */}
-          {/* PANEL 05 — 3D Sony DSC-WX150 Cyber-shot + Off-the-Clock Board    */}
+          {/* PANEL 05 — 3D Sony DSC-WX150 Cyber-shot + Live Shutter Feature   */}
           {/* ================================================================ */}
-          <section className="flex h-full w-[86vw] shrink-0 items-center gap-12 border-r border-white/12 px-16 py-24">
-            {/* True Interactive Three.js 3D Sony Cyber-shot DSC-WX150! */}
+          <section
+            ref={(el) => { panelRefs.current[5] = el }}
+            className="flex h-full w-[86vw] shrink-0 items-center gap-12 border-r border-white/12 px-16 py-24"
+          >
             <div className="flex w-[48%] flex-col items-center">
               <p className="mb-1 font-mono text-[11px] uppercase tracking-[0.24em] text-[#ff8aa3]">
                 05 · Off the Clock · 3D Model
               </p>
-              <SonyWx150Viewer isNight={isNight} />
+              <SonyWx150Viewer isNight={isNight} onOpenCamera={onOpenCamera} />
             </div>
 
-            {/* Clean Personal Cards */}
             <div className="w-[52%] max-w-lg space-y-4">
               <h2 className="font-display text-4xl font-bold tracking-[-0.03em] text-[#f7f3e8]">
                 Calm hands, <span className="hl-crimson">busy head.</span>
@@ -645,7 +833,7 @@ export function HorizontalReel({
                   className="pixelated h-16 w-auto"
                 />
                 <p className="font-hand text-[24px] text-[#ffc93c]">
-                  Drag the WX150 around — flip it to check the LCD!
+                  Drag the WX150 around — or hit Shutter to snap a real photo!
                 </p>
               </div>
             </div>
@@ -654,7 +842,10 @@ export function HorizontalReel({
           {/* ================================================================ */}
           {/* PANEL 06 — Contact Finale                                        */}
           {/* ================================================================ */}
-          <section className="flex h-full w-[72vw] shrink-0 flex-col justify-center px-16 py-24">
+          <section
+            ref={(el) => { panelRefs.current[6] = el }}
+            className="flex h-full w-[72vw] shrink-0 flex-col justify-center px-16 py-24"
+          >
             <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#ffc93c]">
               06 · Contact
             </p>
@@ -662,7 +853,8 @@ export function HorizontalReel({
               Let’s build something <span className="hl-yellow-pill">real.</span>
             </h2>
             <p className="mt-4 max-w-md text-sm text-[#b8bfd6]">
-              Reach out on any link below, or press <kbd className="rounded border border-white/20 px-1.5 py-0.5 font-mono text-[10px] text-[#ffc93c]">G</kbd>{' '}
+              Reach out on any link below, or press{' '}
+              <kbd className="rounded border border-white/20 px-1.5 py-0.5 font-mono text-[10px] text-[#ffc93c]">G</kbd>{' '}
               <kbd className="rounded border border-white/20 px-1.5 py-0.5 font-mono text-[10px] text-[#ffc93c]">I</kbd>{' '}
               <kbd className="rounded border border-white/20 px-1.5 py-0.5 font-mono text-[10px] text-[#ffc93c]">L</kbd>{' '}
               <kbd className="rounded border border-white/20 px-1.5 py-0.5 font-mono text-[10px] text-[#ffc93c]">S</kbd>{' '}
@@ -674,7 +866,7 @@ export function HorizontalReel({
               <button
                 type="button"
                 onClick={copyEmail}
-                className="flex cursor-pointer items-center justify-between rounded-2xl bg-[#d93f5d] p-5 text-left text-white shadow-xl transition hover:-translate-y-1"
+                className="flex cursor-pointer items-center justify-between rounded-2xl bg-[#d93f5d] p-5 text-left text-white shadow-xl transition hover:brightness-105"
               >
                 <div>
                   <p className="font-display text-lg font-bold">{copied ? 'Email copied!' : 'Email'}</p>
@@ -686,7 +878,7 @@ export function HorizontalReel({
               <a
                 href="https://github.com/AyushmaanSingh-git"
                 target="_blank" rel="noreferrer"
-                className="flex items-center justify-between rounded-2xl bg-[#5549d6] p-5 text-white shadow-xl transition hover:-translate-y-1"
+                className="flex items-center justify-between rounded-2xl bg-[#5549d6] p-5 text-white shadow-xl transition hover:brightness-105"
               >
                 <div>
                   <p className="font-display text-lg font-bold">GitHub</p>
@@ -698,7 +890,7 @@ export function HorizontalReel({
               <a
                 href="https://www.linkedin.com/in/ayushmaan-singh-73b710301"
                 target="_blank" rel="noreferrer"
-                className="flex items-center justify-between rounded-2xl bg-[#1c9e6c] p-5 text-white shadow-xl transition hover:-translate-y-1"
+                className="flex items-center justify-between rounded-2xl bg-[#1c9e6c] p-5 text-white shadow-xl transition hover:brightness-105"
               >
                 <div>
                   <p className="font-display text-lg font-bold">LinkedIn</p>
@@ -710,7 +902,7 @@ export function HorizontalReel({
               <a
                 href="https://www.instagram.com/teen.spiritphase/"
                 target="_blank" rel="noreferrer"
-                className="flex items-center justify-between rounded-2xl bg-[#ffc93c] p-5 text-[#0d1026] shadow-xl transition hover:-translate-y-1"
+                className="flex items-center justify-between rounded-2xl bg-[#ffc93c] p-5 text-[#0d1026] shadow-xl transition hover:brightness-105"
               >
                 <div>
                   <p className="font-display text-lg font-bold">Instagram</p>
@@ -738,49 +930,14 @@ export function HorizontalReel({
           </section>
         </motion.div>
 
-        {/* Camera-Pan Story Beats pinned directly to the sticky stage (immune to reel transform!) */}
-        <motion.div
-          style={{ opacity: focusGarageOp }}
-          className="pointer-events-none absolute left-[54%] top-[28%] z-30 max-w-sm rounded-2xl border-l-2 border-[#ffc93c] bg-[#0d1026]/55 p-5 pl-5 text-left backdrop-blur-sm"
-        >
-          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-[#ffc93c]">
-            00.1 · BASE
-          </p>
-          <h2 className="mt-1 font-display text-3xl font-bold text-[#f7f3e8] drop-shadow-lg">
-            Dehradun | Varanasi
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#e6eaf5]/95 drop-shadow">
-            Building small sharp tools, mastering C &amp; Python fundamentals, and learning by shipping cleanly.
-          </p>
-        </motion.div>
-
-        <motion.div
-          style={{ opacity: focusMeOp }}
-          className="pointer-events-none absolute left-[10%] top-[28%] z-30 max-w-sm rounded-2xl border-l-2 border-[#e04f6e] bg-[#0d1026]/55 p-5 pl-5 text-left backdrop-blur-sm"
-        >
-          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-[#ff8aa3]">
-            00.2 · PERSONA
-          </p>
-          <h2 className="mt-1 font-display text-3xl font-bold text-[#f7f3e8] drop-shadow-lg">
-            Software first. JDM vibe always.
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#e6eaf5]/95 drop-shadow">
-            Shooting vintage Sony CCD compact cameras, spinning late-night playlists, and keeping scale cars on the shelf.
-          </p>
-        </motion.div>
-
-        {/* ================================================================== */}
-        {/* GLOBAL BOTTOM MINI-CAR SCRUBBER RAIL (Concept C signature touch!)  */}
-        {/* ================================================================== */}
+        {/* Global Bottom Mini-Car Scrubber Rail */}
         <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-8 pb-4 pt-2">
           <div className="relative mx-auto flex max-w-6xl items-center">
-            {/* Hairline Highway Track */}
             <div className="relative h-[2px] w-full bg-white/15">
               <motion.div
                 style={{ width: scrubberFill }}
                 className="h-full bg-gradient-to-r from-[#3165ad] via-[#ffc93c] to-[#e04f6e]"
               />
-              {/* Tiny sleek JDM coupe driving 0% -> 100% synced to entire website scroll! */}
               <motion.div
                 style={{ left: scrubberLeft }}
                 className="pointer-events-none absolute -top-[21px] w-[58px] -translate-x-1/2"
@@ -812,7 +969,11 @@ export function HorizontalReel({
               ))}
             </div>
             <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#9aa3c2]">
-              {activeChapter === CHAPTERS.length - 1 ? 'end of reel' : 'keep scrolling →'}
+              {activeChapter === 3
+                ? `${currentGear.year} · scroll to shift`
+                : activeChapter === CHAPTERS.length - 1
+                  ? 'end of reel'
+                  : 'keep scrolling →'}
             </span>
           </div>
         </div>

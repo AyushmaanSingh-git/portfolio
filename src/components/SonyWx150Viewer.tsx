@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
-import { ZoomIn, Camera, RotateCcw } from 'lucide-react'
+import { ZoomIn, Camera, RotateCcw, Aperture } from 'lucide-react'
 
 interface SonyWx150ViewerProps {
   isNight: boolean
+  /** Optional handler to open the live webcam shutter modal */
+  onOpenCamera?: () => void
 }
 
 function makeRoundedRectShape(w: number, h: number, r: number) {
@@ -217,7 +219,7 @@ function createLcdTexture(bgSrc: string, zoomed: boolean): THREE.CanvasTexture {
  * Interactive procedural Three.js 3D model of the Sony Cyber-shot DSC-WX150
  * using accurate real-world proportions (95 x 56 x 22 mm).
  */
-export function SonyWx150Viewer({ isNight }: SonyWx150ViewerProps) {
+export function SonyWx150Viewer({ isNight, onOpenCamera }: SonyWx150ViewerProps) {
   const mountRef = useRef<HTMLDivElement | null>(null)
   const [zoomed, setZoomed] = useState(false)
   const [flashBurst, setFlashBurst] = useState(false)
@@ -606,6 +608,17 @@ export function SonyWx150Viewer({ isNight }: SonyWx150ViewerProps) {
           <Camera className="h-3.5 w-3.5" />
           <span>Snap LCD</span>
         </button>
+
+        {onOpenCamera && (
+          <button
+            type="button"
+            onClick={onOpenCamera}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#e04f6e] bg-[#e04f6e] px-4 py-1.5 font-mono text-[11px] font-extrabold text-white shadow-[0_0_18px_rgba(224,79,110,0.4)] transition hover:brightness-110 active:scale-95"
+          >
+            <Aperture className="h-3.5 w-3.5" />
+            <span>Shutter · Take photo</span>
+          </button>
+        )}
 
         <button
           type="button"

@@ -18,6 +18,7 @@ import { FloatingDock } from './components/FloatingDock'
 import { ProjectModal, AskDrawer, ResumeModal } from './components/Overlays'
 import { MascotCompanion } from './components/MascotCompanion'
 import { SonyWx150Viewer } from './components/SonyWx150Viewer'
+import { CameraCaptureModal } from './components/CameraCaptureModal'
 
 export default function App() {
   const [isNight, setIsNight] = useState(true)
@@ -27,6 +28,7 @@ export default function App() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null)
   const [askOpen, setAskOpen] = useState(false)
   const [resumeOpen, setResumeOpen] = useState(false)
+  const [cameraOpen, setCameraOpen] = useState(false)
 
   // Buttery inertia smooth scrolling (drives the desktop horizontal reel effortlessly!)
   useEffect(() => {
@@ -92,6 +94,7 @@ export default function App() {
         setSelectedProject(null)
         setAskOpen(false)
         setResumeOpen(false)
+        setCameraOpen(false)
       }
     }
     window.addEventListener('keydown', onKey)
@@ -119,6 +122,7 @@ export default function App() {
           onToggleMusic={handleToggleMusic}
           onOpenAsk={() => setAskOpen(true)}
           onOpenResume={() => setResumeOpen(true)}
+          onOpenCamera={() => setCameraOpen(true)}
           onSelectProject={setSelectedProject}
         />
 
@@ -148,7 +152,7 @@ export default function App() {
                 Sony DSC-WX150
               </h2>
               <div className="mt-4">
-                <SonyWx150Viewer isNight={isNight} />
+                <SonyWx150Viewer isNight={isNight} onOpenCamera={() => setCameraOpen(true)} />
               </div>
             </div>
           </section>
@@ -174,6 +178,7 @@ export default function App() {
         />
         <AskDrawer open={askOpen} onClose={() => setAskOpen(false)} />
         <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
+        <CameraCaptureModal open={cameraOpen} onClose={() => setCameraOpen(false)} />
       </div>
     </MotionConfig>
   )
