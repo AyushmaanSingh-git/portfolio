@@ -19,12 +19,12 @@ interface PinPlacement {
   dotY: number
   /** Vertical stem height rising UP from the anchor dot to the pill bottom */
   stemLen: number
-  /** Optional horizontal nudge of pill relative to dot (in px) to stay inside edges */
+  /** Optional horizontal nudge of pill relative to dot (in px) */
   pillShiftX?: number
   borderColor: string
   glowColor: string
-  /** Soft radial aura + clickable hitbox over the actual landmark object (% of 16:9 image) */
-  objectBox: { cx: number; cy: number; w: number; h: number }
+  /** Exact polygon vertices (% of 1600x900) tracing the object silhouette */
+  poly: [number, number][]
   useAvatar?: boolean
 }
 
@@ -34,32 +34,47 @@ const NIGHT_PINS: Record<string, PinPlacement> = {
     dotY: 39.5,
     stemLen: 36,
     borderColor: '#f5a623',
-    glowColor: 'rgba(245, 166, 35, 0.62)',
-    objectBox: { cx: 16.5, cy: 52.5, w: 23, h: 25 },
-  },
-  builds: {
-    dotX: 31.8,
-    dotY: 58.2,
-    stemLen: 28,
-    borderColor: '#1ea68f',
-    glowColor: 'rgba(46, 224, 194, 0.65)',
-    objectBox: { cx: 31.8, cy: 63.8, w: 12.5, h: 11 },
+    glowColor: '#ffb84d',
+    poly: [
+      [1.5, 53.5], [4.5, 50.0], [8.2, 38.8], [14.5, 38.5], [27.5, 40.5],
+      [31.2, 48.0], [31.0, 50.0], [33.0, 51.5], [33.0, 54.0], [30.5, 54.0],
+      [30.5, 58.2], [25.8, 59.0], [25.8, 66.5], [11.5, 66.5], [1.5, 66.0],
+    ],
   },
   stops: {
     dotX: 15.8,
     dotY: 78.2,
     stemLen: 32,
     borderColor: '#ffc93c',
-    glowColor: 'rgba(255, 201, 60, 0.55)',
-    objectBox: { cx: 18, cy: 81, w: 27, h: 18 },
+    glowColor: '#ffd866',
+    poly: [
+      [0.0, 74.0], [14.0, 69.5], [25.0, 68.0], [31.5, 70.5], [27.5, 75.0],
+      [24.5, 81.5], [30.5, 86.5], [41.0, 88.0], [33.0, 99.5], [0.0, 99.5],
+    ],
+  },
+  builds: {
+    dotX: 31.8,
+    dotY: 58.2,
+    stemLen: 28,
+    borderColor: '#1ea68f',
+    glowColor: '#3ef0d0',
+    poly: [
+      [25.8, 60.0], [27.0, 59.0], [29.2, 58.2], [32.8, 58.2], [35.0, 61.5],
+      [37.4, 62.2], [38.0, 64.2], [37.8, 66.8], [34.8, 67.6], [31.6, 68.4],
+      [28.0, 67.4], [25.8, 65.2],
+    ],
   },
   me: {
     dotX: 69.0,
     dotY: 61.5,
     stemLen: 38,
     borderColor: '#ffc93c',
-    glowColor: 'rgba(255, 214, 102, 0.72)',
-    objectBox: { cx: 69.0, cy: 71.0, w: 6.5, h: 19 },
+    glowColor: '#ffe178',
+    poly: [
+      [67.9, 63.0], [69.5, 62.6], [70.4, 64.2], [70.4, 67.0], [70.9, 69.6],
+      [70.7, 74.5], [69.9, 79.8], [68.1, 80.4], [67.4, 75.0], [67.0, 71.0],
+      [67.3, 67.5], [67.4, 64.8],
+    ],
     useAvatar: true,
   },
   now: {
@@ -68,8 +83,12 @@ const NIGHT_PINS: Record<string, PinPlacement> = {
     stemLen: 34,
     pillShiftX: 10,
     borderColor: '#e04f6e',
-    glowColor: 'rgba(224, 79, 110, 0.66)',
-    objectBox: { cx: 78.5, cy: 76.5, w: 19, h: 16 },
+    glowColor: '#ff6f8c',
+    poly: [
+      [69.2, 78.2], [71.5, 76.2], [74.8, 74.2], [77.8, 69.6], [81.6, 69.3],
+      [85.2, 71.4], [86.5, 70.9], [87.8, 73.0], [88.2, 77.5], [86.8, 81.2],
+      [82.0, 83.2], [78.2, 84.8], [72.5, 84.6], [69.4, 82.8],
+    ],
   },
   stack: {
     dotX: 90.0,
@@ -77,8 +96,12 @@ const NIGHT_PINS: Record<string, PinPlacement> = {
     stemLen: 38,
     pillShiftX: -30,
     borderColor: '#867df0',
-    glowColor: 'rgba(134, 125, 240, 0.68)',
-    objectBox: { cx: 90.5, cy: 52.0, w: 9.5, h: 17 },
+    glowColor: '#a89fff',
+    poly: [
+      [86.4, 44.2], [90.5, 44.8], [94.8, 44.0], [94.6, 46.8], [93.2, 47.4],
+      [93.4, 59.8], [92.0, 60.2], [91.8, 49.5], [89.4, 49.5], [89.2, 60.5],
+      [87.8, 60.5], [87.8, 47.5], [86.4, 46.5],
+    ],
   },
 }
 
@@ -88,33 +111,46 @@ const DAY_PINS: Record<string, PinPlacement> = {
     dotY: 46.5,
     stemLen: 36,
     borderColor: '#f5a623',
-    glowColor: 'rgba(255, 190, 64, 0.68)',
-    objectBox: { cx: 12.8, cy: 56.0, w: 19, h: 20 },
-  },
-  builds: {
-    dotX: 22.8,
-    dotY: 59.5,
-    stemLen: 30,
-    pillShiftX: 28,
-    borderColor: '#1ea68f',
-    glowColor: 'rgba(46, 224, 194, 0.65)',
-    objectBox: { cx: 20.5, cy: 63.0, w: 11, h: 9.5 },
+    glowColor: '#ffb84d',
+    poly: [
+      [1.8, 56.0], [4.5, 53.5], [7.5, 46.2], [13.0, 46.2], [19.5, 48.0],
+      [21.2, 52.5], [20.2, 53.8], [20.2, 59.2], [15.5, 60.0], [15.0, 64.2],
+      [5.5, 64.2], [1.8, 63.0],
+    ],
   },
   stops: {
     dotX: 16.0,
     dotY: 78.5,
     stemLen: 30,
     borderColor: '#ffc93c',
-    glowColor: 'rgba(255, 214, 92, 0.6)',
-    objectBox: { cx: 17.5, cy: 82.0, w: 26, h: 18 },
+    glowColor: '#ffd866',
+    poly: [
+      [4.0, 81.0], [12.0, 74.0], [22.0, 70.0], [28.5, 72.5], [21.5, 81.5],
+      [26.5, 89.5], [36.5, 95.5], [28.0, 99.5], [3.5, 99.5],
+    ],
+  },
+  builds: {
+    dotX: 20.5,
+    dotY: 59.2,
+    stemLen: 30,
+    pillShiftX: 30,
+    borderColor: '#1ea68f',
+    glowColor: '#3ef0d0',
+    poly: [
+      [15.0, 61.5], [16.5, 60.0], [19.0, 59.2], [21.5, 59.5], [23.4, 62.2],
+      [25.2, 63.0], [25.6, 65.5], [23.8, 67.2], [20.5, 67.5], [17.2, 66.8], [15.0, 64.8],
+    ],
   },
   me: {
     dotX: 69.2,
     dotY: 65.2,
     stemLen: 38,
     borderColor: '#0d1026',
-    glowColor: 'rgba(255, 214, 102, 0.72)',
-    objectBox: { cx: 69.2, cy: 74.0, w: 6.5, h: 17 },
+    glowColor: '#ffe178',
+    poly: [
+      [68.0, 66.2], [69.8, 66.2], [70.6, 68.0], [70.8, 72.5], [70.6, 77.5],
+      [70.4, 82.0], [68.0, 82.2], [67.4, 76.5], [67.2, 72.0], [67.8, 68.5],
+    ],
     useAvatar: true,
   },
   now: {
@@ -123,8 +159,12 @@ const DAY_PINS: Record<string, PinPlacement> = {
     stemLen: 34,
     pillShiftX: 6,
     borderColor: '#e04f6e',
-    glowColor: 'rgba(224, 79, 110, 0.66)',
-    objectBox: { cx: 81.5, cy: 80.0, w: 18.5, h: 15 },
+    glowColor: '#ff6f8c',
+    poly: [
+      [72.2, 78.2], [74.2, 76.5], [78.0, 75.0], [80.5, 73.6], [85.2, 74.2],
+      [88.8, 77.8], [90.8, 79.8], [90.8, 84.8], [87.8, 87.2], [82.0, 89.2],
+      [76.2, 86.2], [72.4, 83.2],
+    ],
   },
   stack: {
     dotX: 89.2,
@@ -132,10 +172,20 @@ const DAY_PINS: Record<string, PinPlacement> = {
     stemLen: 38,
     pillShiftX: -26,
     borderColor: '#867df0',
-    glowColor: 'rgba(134, 125, 240, 0.68)',
-    objectBox: { cx: 89.8, cy: 52.0, w: 11, h: 19 },
+    glowColor: '#a89fff',
+    poly: [
+      [84.2, 42.4], [90.0, 43.2], [96.0, 42.4], [95.8, 45.2], [93.8, 46.2],
+      [94.0, 61.8], [92.2, 62.2], [92.0, 49.0], [88.4, 49.0], [88.2, 62.2],
+      [86.4, 61.8], [86.4, 46.2], [84.2, 45.2],
+    ],
   },
 }
+
+const toSvgPoints = (poly: [number, number][]) =>
+  poly.map(([x, y]) => `${(x * 16).toFixed(1)},${(y * 9).toFixed(1)}`).join(' ')
+
+/** Render order guarantees smaller foreground objects (AE86, character) win hover over larger shapes behind them */
+const HITBOX_ORDER = ['about', 'stops', 'builds', 'now', 'me', 'stack'] as const
 
 function useCoverRect(containerRef: React.RefObject<HTMLElement | null>) {
   const [rect, setRect] = useState({ left: 0, top: 0, width: 1440, height: 810 })
@@ -216,6 +266,7 @@ export function HeroScene({
   }
 
   const activePinMap = isNight ? NIGHT_PINS : DAY_PINS
+  const activeBgSrc = isNight ? '/images/hero-night-pixel.jpg' : '/images/hero-day-pixel.jpg'
   const musicPin = PORTFOLIO.heroPins.find((p) => p.action === 'music')!
   const landmarkPins = PORTFOLIO.heroPins.filter((p) => p.action !== 'music')
 
@@ -225,9 +276,9 @@ export function HeroScene({
       id="top"
       className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-[#0d1026]"
     >
-      {/* Desktop/Tablet Shared Image + Interactive Glow Hitboxes + Locked Pins */}
+      {/* Desktop/Tablet Shared Image + Exact Silhouette Cutout SVG + Locked Pins */}
       <div
-        className="pointer-events-none absolute hidden overflow-hidden sm:block"
+        className="pointer-events-none absolute z-20 hidden overflow-hidden sm:block"
         style={{
           left: coverRect.left,
           top: coverRect.top,
@@ -283,58 +334,121 @@ export function HeroScene({
           />
         )}
 
-        <DynamicSkyLayer isNight={isNight} variant="hero" />
-        <div className="scanlines absolute inset-0 opacity-50" />
+        {/* PIXEL-EXACT CUTOUT SILHOUETTE GLOW LAYER (zero oval/pill blobs!) */}
+        <svg
+          viewBox="0 0 1600 900"
+          preserveAspectRatio="none"
+          className="hero-pin-desktop pointer-events-none absolute inset-0 z-10 hidden h-full w-full lg:block"
+          aria-hidden="true"
+        >
+          <defs>
+            <filter id="silhouette-aura" x="-25%" y="-25%" width="150%" height="150%">
+              <feGaussianBlur stdDeviation="8" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="blur" />
+              </feMerge>
+            </filter>
+            {HITBOX_ORDER.map((id) => {
+              const p = activePinMap[id]
+              if (!p) return null
+              return (
+                <clipPath key={`clip-${id}`} id={`cutout-${id}`}>
+                  <polygon points={toSvgPoints(p.poly)} />
+                </clipPath>
+              )
+            })}
+          </defs>
 
-        {/* INTERACTIVE OBJECT GLOW AURAS + HITBOXES (glow on object hover OR pill hover!) */}
-        <div className="hero-pin-desktop absolute inset-0 z-10 hidden lg:block">
-          {landmarkPins.map((pin) => {
-            const p = activePinMap[pin.id]
+          {/* 1. Cutout brightness/saturation spotlight + tight silhouette rim glow */}
+          {HITBOX_ORDER.map((id) => {
+            const p = activePinMap[id]
             if (!p) return null
-            const isHovered = hoveredPinId === pin.id || activePin?.id === pin.id
+            const isHovered = hoveredPinId === id || activePin?.id === id
+            const pts = toSvgPoints(p.poly)
             return (
-              <div
-                key={`glow-${pin.id}`}
-                role="button"
-                tabIndex={-1}
-                aria-label={`Inspect ${pin.label}`}
-                onMouseEnter={() => setHoveredPinId(pin.id)}
-                onMouseLeave={() => setHoveredPinId((cur) => (cur === pin.id ? null : cur))}
-                onClick={() => handlePinClick(pin)}
-                className="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full"
+              <g
+                key={`cutout-fx-${id}`}
                 style={{
-                  left: `${p.objectBox.cx}%`,
-                  top: `${p.objectBox.cy}%`,
-                  width: `${p.objectBox.w}%`,
-                  height: `${p.objectBox.h}%`,
+                  opacity: isHovered ? 1 : 0,
+                  transition: 'opacity 220ms ease-out',
                 }}
               >
-                {/* Soft feathered warm aura bloom illuminating the landmark */}
-                <span
-                  className="pointer-events-none block h-full w-full rounded-full transition-all duration-300 ease-out"
+                {/* Soft outer halo hugging the exact cutout silhouette */}
+                <polygon
+                  points={pts}
+                  fill="none"
+                  stroke={p.glowColor}
+                  strokeWidth="12"
+                  strokeLinejoin="round"
+                  filter="url(#silhouette-aura)"
+                  opacity="0.88"
+                />
+                {/* Illuminated cutout of the REAL object pixels inside the scene */}
+                <image
+                  href={activeBgSrc}
+                  width="1600"
+                  height="900"
+                  clipPath={`url(#cutout-${id})`}
+                  preserveAspectRatio="none"
                   style={{
-                    opacity: isHovered ? 1 : 0,
-                    transform: isHovered ? 'scale(1.12)' : 'scale(0.9)',
-                    background: `radial-gradient(ellipse at center, ${p.glowColor} 0%, ${p.glowColor.replace(/[\d.]+\)$/, '0.26)')} 44%, rgba(255,255,255,0) 76%)`,
-                    filter: 'blur(8px)',
-                    mixBlendMode: 'screen',
+                    filter: isNight
+                      ? 'brightness(1.38) saturate(1.25) contrast(1.06)'
+                      : 'brightness(1.18) saturate(1.22) contrast(1.05)',
+                    imageRendering: 'pixelated',
                   }}
                 />
-                {/* Crisp subtle ring glint at core */}
-                <span
-                  className="pointer-events-none absolute inset-[14%] block rounded-full transition-opacity duration-300"
-                  style={{
-                    opacity: isHovered ? 0.5 : 0,
-                    boxShadow: `0 0 28px 6px ${p.glowColor}`,
-                  }}
+                {/* Crisp glowing edge rim hugging the object outline */}
+                <polygon
+                  points={pts}
+                  fill="none"
+                  stroke={p.glowColor}
+                  strokeWidth="3.5"
+                  strokeLinejoin="round"
+                  opacity="0.92"
                 />
-              </div>
+                <polygon
+                  points={pts}
+                  fill="none"
+                  stroke="#fffaf0"
+                  strokeWidth="1.25"
+                  strokeLinejoin="round"
+                  opacity="0.72"
+                />
+              </g>
             )
           })}
-        </div>
 
-        {/* IMAGE-LOCKED DESKTOP LANDMARK PINS — welded to exact pixels of the artwork */}
-        <div className="hero-pin-desktop absolute inset-0 z-20 hidden lg:block">
+          {/* 2. Exact transparent polygon hitboxes (receives hover cleanly!) */}
+          {HITBOX_ORDER.map((id) => {
+            const pin = landmarkPins.find((item) => item.id === id)
+            const p = activePinMap[id]
+            if (!pin || !p) return null
+            return (
+              <polygon
+                key={`hit-${id}`}
+                points={toSvgPoints(p.poly)}
+                fill="rgba(0,0,0,0.001)"
+                className="pointer-events-auto cursor-pointer"
+                onMouseEnter={() => setHoveredPinId(id)}
+                onMouseLeave={() => setHoveredPinId((cur) => (cur === id ? null : cur))}
+                onClick={() => handlePinClick(pin)}
+              />
+            )
+          })}
+        </svg>
+
+        <DynamicSkyLayer isNight={isNight} variant="hero" />
+        <div className="scanlines absolute inset-0 opacity-45" />
+        {/* Desktop scrim blends top sky & bottom edge while keeping pins & cutout glows crisp above it */}
+        <div
+          className={`pointer-events-none absolute inset-0 z-[5] transition-opacity duration-700 ${
+            isNight ? 'hero-night-scrim opacity-100' : 'hero-day-scrim opacity-100'
+          }`}
+        />
+
+        {/* IMAGE-LOCKED DESKTOP LANDMARK PINS — welded to exact pixels */}
+        <div className="hero-pin-desktop pointer-events-none absolute inset-0 z-20 hidden lg:block">
           {landmarkPins.map((pin) => {
             const p = activePinMap[pin.id]
             if (!p) return null
@@ -348,19 +462,17 @@ export function HeroScene({
                   top: `${p.dotY}%`,
                 }}
               >
-                {/* Exact Anchor Dot right on the landmark */}
                 <span
-                  className={`absolute -left-1.5 -top-1.5 block h-3 w-3 rounded-full border-2 border-[#f7f3e8] transition-all duration-200 ${
+                  className={`pointer-events-none absolute -left-1.5 -top-1.5 block h-3 w-3 rounded-full border-2 border-[#f7f3e8] transition-all duration-200 ${
                     isHovered ? 'scale-125' : ''
                   }`}
                   style={{
                     backgroundColor: p.borderColor,
                     boxShadow: isHovered
-                      ? `0 0 0 4px ${p.glowColor.replace(/[\d.]+\)$/, '0.45)')}, 0 0 16px ${p.glowColor}`
+                      ? `0 0 0 4px ${p.glowColor}70, 0 0 16px ${p.glowColor}`
                       : '0 0 10px rgba(0,0,0,0.65)',
                   }}
                 />
-                {/* Vertical Stem rising straight up from the dot */}
                 <span
                   className="pointer-events-none absolute bottom-0 left-[-1px] block w-[2px] transition-all duration-200"
                   style={{
@@ -370,7 +482,6 @@ export function HeroScene({
                     boxShadow: isHovered ? `0 0 10px ${p.glowColor}` : 'none',
                   }}
                 />
-                {/* w-max prevents Safari shrink-wrap text overflow inside 0-width parent! */}
                 <div
                   className="absolute w-max -translate-x-1/2"
                   style={{
@@ -451,17 +562,23 @@ export function HeroScene({
         />
         <DynamicSkyLayer isNight={isNight} variant="hero" />
         <div className="scanlines absolute inset-0 opacity-45" />
+        {/* Desktop scrim blends top sky & bottom edge while keeping pins & cutout glows crisp above it */}
+        <div
+          className={`pointer-events-none absolute inset-0 z-[5] transition-opacity duration-700 ${
+            isNight ? 'hero-night-scrim opacity-100' : 'hero-day-scrim opacity-100'
+          }`}
+        />
       </div>
 
-      {/* Seamless Bottom Scrim */}
+      {/* Seamless Bottom Scrim (sits below desktop pins & cutout glows!) */}
       <div
-        className={`pointer-events-none absolute inset-0 transition-opacity duration-700 ${
+        className={`pointer-events-none absolute inset-0 z-10 transition-opacity duration-700 lg:hidden ${
           isNight ? 'hero-night-scrim opacity-100' : 'hero-day-scrim opacity-100'
         }`}
       />
 
       {/* Top Corner Controls */}
-      <header className="relative z-30 flex items-center justify-between px-4 pt-4 sm:px-7 sm:pt-5">
+      <header className="relative z-40 flex items-center justify-between px-4 pt-4 sm:px-7 sm:pt-5">
         <button
           type="button"
           onClick={() => scrollTo('#story')}
@@ -514,8 +631,8 @@ export function HeroScene({
         </div>
       </header>
 
-      {/* Main Center Hero Copy — clean & high in the calm starry sky */}
-      <div className="hero-landscape-compact relative z-20 mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-start px-5 pb-28 pt-5 text-center sm:pt-3 lg:pt-2">
+      {/* Main Center Hero Copy — pointer-events-none so it NEVER steals hovers from cars/character! */}
+      <div className="hero-landscape-compact pointer-events-none relative z-30 mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-start px-5 pb-28 pt-5 text-center sm:pt-3 lg:pt-2">
         <p
           className={`font-hand text-[28px] font-semibold leading-none tracking-wide sm:text-[34px] ${
             isNight
@@ -557,7 +674,7 @@ export function HeroScene({
           {PORTFOLIO.brand.subheadEnd}
         </p>
 
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-3 sm:mt-6">
+        <div className="pointer-events-auto mt-5 flex flex-wrap items-center justify-center gap-3 sm:mt-6">
           <button
             type="button"
             onClick={() => scrollTo('#work')}
@@ -575,7 +692,7 @@ export function HeroScene({
         </div>
 
         {/* Mobile/Tablet Compact Non-Overlapping Pin Strip */}
-        <div className="mt-6 flex w-full max-w-md flex-wrap items-center justify-center gap-2 lg:hidden">
+        <div className="pointer-events-auto mt-6 flex w-full max-w-md flex-wrap items-center justify-center gap-2 lg:hidden">
           {PORTFOLIO.heroPins.map((pin) => {
             const isMusicPin = pin.action === 'music'
             const isMe = pin.id === 'me'
