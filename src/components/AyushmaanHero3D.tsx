@@ -184,13 +184,13 @@ export function AyushmaanHero3D({ isNight, compact = false }: AyushmaanHero3DPro
             </span>
           </div>
 
-          {/* Parallax 3D-lit bust seated cleanly flush at bottom & right edges */}
+          {/* Parallax stylized 3D bust centered cleanly inside glass card */}
           <motion.img
             src="/images/ayushmaan-bust.png"
-            alt="Ayushmaan Singh realistic 3D bust render"
+            alt="Ayushmaan Singh stylized 3D character"
             draggable={false}
             style={{ x: imgShiftX, y: imgShiftY }}
-            className="absolute bottom-[-6px] left-[-4%] z-10 h-[92%] w-[108%] object-contain object-bottom drop-shadow-[0_18px_32px_rgba(0,0,0,0.55)]"
+            className="absolute bottom-[-6px] inset-x-0 z-10 mx-auto h-[93%] w-auto max-w-[108%] object-contain object-bottom drop-shadow-[0_18px_32px_rgba(0,0,0,0.55)]"
           />
 
           {/* Soft bottom gradient fade grounding torso into the card base */}
