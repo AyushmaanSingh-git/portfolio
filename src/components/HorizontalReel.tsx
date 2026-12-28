@@ -287,9 +287,9 @@ export function HorizontalReel({
           className="pointer-events-auto group flex cursor-pointer items-center gap-3"
         >
           <img
-            src="/images/avatar-pixel.jpg"
-            alt="Ayushmaan pixel avatar"
-            className="pixelated h-9 w-9 rounded-full border border-[#f7f3e8]/60 object-cover transition group-hover:scale-105"
+            src="/images/avatar.jpg"
+            alt="Ayushmaan Singh profile photo"
+            className="h-9 w-9 rounded-full border border-[#f7f3e8]/60 object-cover transition group-hover:scale-105"
           />
           <div className="text-left leading-tight">
             <p className="font-display text-sm font-bold tracking-wide text-[#f7f3e8] drop-shadow">

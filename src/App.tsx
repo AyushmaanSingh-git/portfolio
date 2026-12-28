@@ -134,7 +134,7 @@ export default function App() {
             musicPlaying={musicPlaying}
             onToggleMusic={handleToggleMusic}
             onOpenResume={() => setResumeOpen(true)}
-            avatarUrl="/images/avatar-pixel.jpg"
+            avatarUrl="/images/avatar.jpg"
             mobileNightUrl="/images/hero-night-mobile-pixel.jpg"
           />
           <StorySection />

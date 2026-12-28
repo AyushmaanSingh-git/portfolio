@@ -594,7 +594,7 @@ export function HeroScene({
                           <img
                             src={avatarUrl}
                             alt=""
-                            className="pixelated h-6 w-6 shrink-0 rounded-full border border-[#0d1026]/20 object-cover"
+                            className="h-6 w-6 shrink-0 rounded-full border border-[#0d1026]/20 object-cover"
                           />
                         ) : (
                           <span
@@ -670,7 +670,7 @@ export function HeroScene({
             aria-label="Jump to about section"
           >
             <span className="relative h-11 w-11 overflow-hidden rounded-full border-2 border-[#f7f3e8]/95 bg-[#141938] shadow-lg transition-transform duration-200 group-hover:scale-105 sm:h-12 sm:w-12">
-              <img src={avatarUrl} alt="Ayushmaan pixel avatar" className="pixelated h-full w-full object-cover" />
+              <img src={avatarUrl} alt="Ayushmaan Singh profile photo" className="h-full w-full object-cover" />
             </span>
             <span
               className={`hidden rounded-full px-3.5 py-1.5 text-xs font-bold tracking-wide backdrop-blur-md transition-colors sm:inline-flex ${
@@ -790,7 +790,7 @@ export function HeroScene({
                   className="pin-pill inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full py-1 pl-1 pr-2.5 text-[11.5px] font-bold"
                 >
                   {isMe ? (
-                    <img src={avatarUrl} alt="" className="pixelated h-5 w-5 shrink-0 rounded-full object-cover" />
+                    <img src={avatarUrl} alt="" className="h-5 w-5 shrink-0 rounded-full object-cover" />
                   ) : (
                     <span
                       className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[9px] font-extrabold"
