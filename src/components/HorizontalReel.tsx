@@ -45,18 +45,18 @@ const CHAPTERS = [
   { id: '06', label: 'Contact' },
 ]
 
-// Piecewise scroll timeline (outer container is 1040vh tall):
+// Piecewise scroll timeline (outer container is 1120vh tall):
 //   0.00 -> 0.05  : Hero showcase (Panel 00 holds flush at 0)
-//   0.05 -> 0.27  : Horizontal glide Panel 00 -> Panel 03 (passes About & Work)
-//   0.27 -> 0.54  : Panel 03 Gearbox HOLD — scrolling drives car through ALL 7 gears (0 -> 6)!
-//   0.54 -> 0.62  : Horizontal glide Panel 03 -> Panel 04
-//   0.62 -> 0.77  : Panel 04 Toolkit Gift HOLD — lid flips off & tools pop out one by one!
-//   0.77 -> 1.00  : Horizontal glide Panel 04 -> Panel 06 (passes Blue WX150 & Contact)
+//   0.05 -> 0.26  : Horizontal glide Panel 00 -> Panel 03 (passes About & Work)
+//   0.26 -> 0.52  : Panel 03 Gearbox HOLD — scrolling drives car through ALL 7 gears (0 -> 6)!
+//   0.52 -> 0.60  : Horizontal glide Panel 03 -> Panel 04
+//   0.60 -> 0.79  : Panel 04 Supra MKIV Hood HOLD — hood opens & 12 tools rise from the 2JZ bay!
+//   0.79 -> 1.00  : Horizontal glide Panel 04 -> Panel 06 (passes Blue WX150 & Contact)
 const T_HERO_END = 0.05
-const T_GEAR_START = 0.27
-const T_GEAR_END = 0.54
-const T_TOOL_START = 0.62
-const T_TOOL_END = 0.77
+const T_GEAR_START = 0.26
+const T_GEAR_END = 0.52
+const T_TOOL_START = 0.60
+const T_TOOL_END = 0.79
 
 export function HorizontalReel({
   isNight,
@@ -278,7 +278,7 @@ export function HorizontalReel({
   const off = PORTFOLIO.offHours
 
   return (
-    <div ref={outerRef} className="relative hidden lg:block" style={{ height: '1040vh' }}>
+    <div ref={outerRef} className="relative hidden lg:block" style={{ height: '1120vh' }}>
       {/* Quiet Fixed Top Bar */}
       <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex items-center justify-between px-8 py-5">
         <button
@@ -739,11 +739,11 @@ export function HorizontalReel({
           </section>
 
           {/* ================================================================ */}
-          {/* PANEL 04 — Gift-Box Pop-Out Toolkit Unwrap (mirrors pop.mov!)    */}
+          {/* PANEL 04 — Supra MKIV Hood Opening Toolkit (3D JZA80 2JZ-GTE!)   */}
           {/* ================================================================ */}
           <section
             ref={(el) => { panelRefs.current[4] = el }}
-            className="grain-overlay flex h-full w-[100vw] shrink-0 flex-col justify-center overflow-hidden border-r border-white/12 bg-[#0d1026] px-16 pt-16 pb-16"
+            className="grain-overlay flex h-full w-[100vw] shrink-0 flex-col justify-center overflow-hidden border-r border-white/12 bg-[#0d1026] px-12 pt-14 pb-14"
           >
             <ToolkitGiftStage progress={toolkitProgress} />
           </section>
@@ -952,7 +952,7 @@ export function HorizontalReel({
               {activeChapter === 3
                 ? `${currentGear.year} · scroll to shift`
                 : activeChapter === 4
-                  ? 'scroll to unwrap toolkit'
+                  ? 'scroll to pop the hood'
                   : activeChapter === CHAPTERS.length - 1
                     ? 'end of reel'
                     : 'keep scrolling →'}
