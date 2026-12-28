@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
-import { Box } from 'lucide-react'
 import { HERO_MODEL_GLB_URL } from '../data/portfolio'
 
 interface AyushmaanHero3DProps {
@@ -9,10 +8,11 @@ interface AyushmaanHero3DProps {
 }
 
 /**
- * Drop-in 3D Hero centerpiece slot for Ayushmaan Singh.
- * - Default mode: clean minimalist 3D model placeholder plinth so you can
- *   plug in your own sculpted `.glb` later without touching layout code.
- * - Drop-in activation: place your file at `public/models/ayushmaan.glb` and
+ * Interactive 3D Hero centerpiece of Ayushmaan Singh.
+ * - Default mode: realistic 3D-lit bust render (`/images/ayushmaan-bust.png`)
+ *   framed cleanly inside a frosted midnight collector card with cursor-linked
+ *   3D tilt, moving glass sheen, and parallax depth tags.
+ * - Upgrade slot: drop a real 360° `.glb` at `public/models/ayushmaan.glb` and
  *   set `HERO_MODEL_GLB_URL = '/models/ayushmaan.glb'` in `src/data/portfolio.ts`.
  */
 export function AyushmaanHero3D({ isNight, compact = false }: AyushmaanHero3DProps) {
@@ -24,10 +24,19 @@ export function AyushmaanHero3D({ isNight, compact = false }: AyushmaanHero3DPro
   const sx = useSpring(mx, { stiffness: 120, damping: 18 })
   const sy = useSpring(my, { stiffness: 120, damping: 18 })
 
-  const rotateY = useTransform(sx, [-0.5, 0.5], [-10, 10])
-  const rotateX = useTransform(sy, [-0.5, 0.5], [7, -7])
-  const badgeShiftX = useTransform(sx, [-0.5, 0.5], [14, -14])
-  const badgeShiftY = useTransform(sy, [-0.5, 0.5], [10, -10])
+  const rotateY = useTransform(sx, [-0.5, 0.5], [-12, 12])
+  const rotateX = useTransform(sy, [-0.5, 0.5], [9, -9])
+  const imgShiftX = useTransform(sx, [-0.5, 0.5], [-8, 8])
+  const imgShiftY = useTransform(sy, [-0.5, 0.5], [-5, 5])
+  const glareX = useTransform(sx, [-0.5, 0.5], ['18%', '82%'])
+  const glareY = useTransform(sy, [-0.5, 0.5], ['18%', '82%'])
+  const badgeShiftX = useTransform(sx, [-0.5, 0.5], [16, -16])
+  const badgeShiftY = useTransform(sy, [-0.5, 0.5], [12, -12])
+
+  const glareBg = useTransform(
+    [glareX, glareY],
+    ([x, y]) => `radial-gradient(circle at ${x} ${y}, rgba(180,218,255,0.22), transparent 55%)`,
+  )
 
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
@@ -126,77 +135,75 @@ export function AyushmaanHero3D({ isNight, compact = false }: AyushmaanHero3DPro
     }
   }, [mx, my])
 
-  const boxSize = compact
-    ? 'h-[260px] w-[220px]'
-    : 'h-[430px] w-[320px] xl:h-[470px] xl:w-[350px]'
+  const cardSize = compact
+    ? 'h-[300px] w-[235px]'
+    : 'h-[450px] w-[345px] xl:h-[490px] xl:w-[375px]'
 
   return (
     <div
-      className="relative flex select-none items-center justify-center [perspective:1100px]"
-      aria-label="3D model placeholder slot for Ayushmaan Singh"
+      className="relative flex select-none items-center justify-center [perspective:1200px]"
+      aria-label="Interactive 3D bust showcase of Ayushmaan Singh"
     >
-      {/* Subtle ambient backlight */}
+      {/* Ambient midnight blue/amber aura behind card */}
       <div
-        className={`pointer-events-none absolute left-1/2 top-1/2 h-[82%] w-[86%] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl transition-opacity duration-700 ${
+        className={`pointer-events-none absolute left-1/2 top-1/2 h-[86%] w-[90%] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl transition-opacity duration-700 ${
           isNight
-            ? 'bg-[radial-gradient(circle,rgba(30,115,255,0.28)_0%,rgba(255,201,60,0.1)_52%,rgba(13,16,38,0)_76%)]'
-            : 'bg-[radial-gradient(circle,rgba(255,201,60,0.34)_0%,rgba(30,115,255,0.12)_52%,rgba(255,255,255,0)_76%)]'
+            ? 'bg-[radial-gradient(circle,rgba(30,115,255,0.34)_0%,rgba(255,201,60,0.12)_52%,rgba(13,16,38,0)_76%)]'
+            : 'bg-[radial-gradient(circle,rgba(255,201,60,0.38)_0%,rgba(30,115,255,0.14)_52%,rgba(255,255,255,0)_76%)]'
         }`}
       />
 
       {HERO_MODEL_GLB_URL && (
         <div
           ref={glbMountRef}
-          className={`relative z-20 ${boxSize} ${glbReady ? 'block' : 'hidden'}`}
+          className={`relative z-20 ${cardSize} ${glbReady ? 'block' : 'hidden'}`}
         />
       )}
 
       {!glbReady && (
         <motion.div
           style={{ rotateY, rotateX, transformStyle: 'preserve-3d' }}
-          className={`relative z-20 flex flex-col items-center justify-between overflow-hidden rounded-[2rem] border border-dashed border-[#f7f3e8]/32 bg-[#0d122d]/58 p-6 text-center shadow-[0_26px_60px_rgba(0,0,0,0.52)] backdrop-blur-md ${boxSize}`}
+          animate={{ y: [0, -6, 0] }}
+          transition={{ duration: 5.2, repeat: Infinity, ease: 'easeInOut' }}
+          className={`relative z-20 overflow-hidden rounded-[2.2rem] border border-white/22 bg-gradient-to-b from-[#17214a]/62 via-[#0f1636]/72 to-[#090d22]/90 shadow-[0_32px_70px_rgba(0,0,0,0.65)] backdrop-blur-md ${cardSize}`}
         >
-          {/* Corner registration ticks */}
-          <span className="absolute left-3.5 top-3.5 h-3.5 w-3.5 border-l-2 border-t-2 border-[#ffc93c]/70" />
-          <span className="absolute right-3.5 top-3.5 h-3.5 w-3.5 border-r-2 border-t-2 border-[#ffc93c]/70" />
-          <span className="absolute bottom-3.5 left-3.5 h-3.5 w-3.5 border-b-2 border-l-2 border-[#ffc93c]/70" />
-          <span className="absolute bottom-3.5 right-3.5 h-3.5 w-3.5 border-b-2 border-r-2 border-[#ffc93c]/70" />
+          {/* Subtle top/corner rim glow inside glass frame */}
+          <div className="pointer-events-none absolute inset-0 rounded-[2.2rem] ring-1 ring-inset ring-white/15" />
 
-          <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono text-[9.5px] font-bold uppercase tracking-[0.22em] text-[#ffc93c]">
-            3D MODEL SLOT
-          </span>
+          {/* Moving cursor-linked specular glass sheen */}
+          <motion.div
+            style={{ background: glareBg }}
+            className="pointer-events-none absolute inset-0 z-20"
+          />
 
-          {/* Minimalist spinning wireframe turntable centerpiece */}
-          <div className="relative flex flex-col items-center justify-center">
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 18, repeat: Infinity, ease: 'linear' }}
-              className="absolute h-28 w-28 rounded-full border border-dashed border-[#3b82f6]/45"
-            />
-            <motion.div
-              animate={{ y: [0, -8, 0] }}
-              transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut' }}
-              className="relative flex h-20 w-20 items-center justify-center rounded-2xl border border-[#3b82f6]/60 bg-[#0b2a73]/35 shadow-[0_0_28px_rgba(30,115,255,0.32)]"
-            >
-              <Box className="h-9 w-9 text-[#60a5fa]" strokeWidth={1.6} />
-            </motion.div>
-            {/* Elliptical turntable pedestal */}
-            <div className="mt-5 h-3 w-36 rounded-[100%] border border-[#ffc93c]/35 bg-[#3b82f6]/12 shadow-[0_0_18px_rgba(59,130,246,0.28)]" />
+          {/* Subtle top spec label */}
+          <div className="pointer-events-none absolute left-4 top-4 z-30 flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-[#3b82f6] shadow-[0_0_8px_#3b82f6]" />
+            <span className="font-mono text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#e6eaf5]/85">
+              B.TECH CSE · GEU
+            </span>
           </div>
 
-          <div className="space-y-1.5">
-            <p className="font-display text-lg font-bold tracking-tight text-[#f7f3e8]">
-              Your 3D model here
-            </p>
-            <p className="font-mono text-[10px] leading-relaxed text-[#b8bfd6]">
-              Drop a <code className="rounded bg-white/10 px-1 py-0.5 text-[#ffc93c]">.glb</code> at{' '}
-              <code className="rounded bg-white/10 px-1 py-0.5 text-[#e6eaf5]">public/models/ayushmaan.glb</code>
+          {/* Parallax 3D-lit bust seated cleanly flush at bottom & right edges */}
+          <motion.img
+            src="/images/ayushmaan-bust.png"
+            alt="Ayushmaan Singh realistic 3D bust render"
+            draggable={false}
+            style={{ x: imgShiftX, y: imgShiftY }}
+            className="absolute bottom-[-6px] left-[-4%] z-10 h-[92%] w-[108%] object-contain object-bottom drop-shadow-[0_18px_32px_rgba(0,0,0,0.55)]"
+          />
+
+          {/* Soft bottom gradient fade grounding torso into the card base */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-20 bg-gradient-to-t from-[#090d22]/92 via-[#090d22]/40 to-transparent" />
+          <div className="pointer-events-none absolute bottom-4 left-5 z-30">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#ffc93c]">
+              DEHRADUN · VARANASI
             </p>
           </div>
         </motion.div>
       )}
 
-      {/* Subtle Floating Personal Tags */}
+      {/* Subtle Floating Personal Depth Tags */}
       {!compact && (
         <>
           <motion.div
