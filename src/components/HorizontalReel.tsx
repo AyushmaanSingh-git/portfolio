@@ -131,12 +131,19 @@ export function HorizontalReel({
   )
 
   // Per-section kinetic scroll choreography (distinct transition per chapter)
-  const heroScale = useTransform(scrollYProgress, [0, 0.09], [1, 0.94])
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.11], [1, 0.35])
+  // #1 Hero -> About: 3D shutter card-flip exit (pivots right seam, swings left side back)
+  const heroScale = useTransform(scrollYProgress, [0, 0.095], [1, 0.92])
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.11], [1, 0.3])
+  const heroRotateY = useTransform(scrollYProgress, [0, 0.095], [0, -18])
+  const heroShutterEdgeOp = useTransform(scrollYProgress, [0, 0.025, 0.095], [0, 0.9, 0.25])
   const smokeX = useTransform(scrollYProgress, [0, 0.075], ['100%', '-120%'])
   const smokeOp = useTransform(scrollYProgress, [0, 0.018, 0.05, 0.085], [0, 0.78, 0.52, 0])
   const aboutLineScale = useTransform(scrollYProgress, [0.05, 0.16], [0, 1])
   const workTilt = useTransform(scrollYProgress, [0.12, 0.22], [4, 0])
+  // #4 Supra Hood -> WX150: mechanical 6-blade aperture iris opening as Panel 05 enters
+  const irisBladeRotate = useTransform(scrollYProgress, [0.80, 0.90], [0, 72], { clamp: true })
+  const irisOp = useTransform(scrollYProgress, [0.80, 0.875, 0.915], [0.96, 0.86, 0], { clamp: true })
+  const irisRingScale = useTransform(scrollYProgress, [0.80, 0.905], [0.58, 1.12], { clamp: true })
   const wxGlowOp = useTransform(scrollYProgress, [0.80, 0.90, 0.98], [0, 0.9, 0.2])
   const contactLineScale = useTransform(scrollYProgress, [0.90, 0.99], [0, 1])
 
@@ -146,6 +153,14 @@ export function HorizontalReel({
   const carJourneyLeft = useTransform(gearFloatMV, [0, maxGearIdx], ['10%', '86%'])
   const journeyBgX = useTransform(gearFloatMV, [0, maxGearIdx], ['0%', '-6%'])
   const gearProgressFill = useTransform(gearFloatMV, [0, maxGearIdx], ['0%', '100%'])
+  // #3 Work -> Gearbox: twin rubber tire-skid tracks drawn behind the car from launch to OD
+  const skidScaleX = useTransform(gearFloatMV, [0, maxGearIdx], [0.03, 1])
+  const launchStripOp = useTransform(
+    scrollYProgress,
+    [T_GEAR_START - 0.03, T_GEAR_START + 0.015, T_GEAR_START + 0.14],
+    [0.15, 0.9, 0.3],
+    { clamp: true },
+  )
 
   const toolkitProgress = useTransform(scrollYProgress, [T_TOOL_START, T_TOOL_END], [0, 1], {
     clamp: true,
@@ -364,9 +379,20 @@ export function HorizontalReel({
           {/* PANEL 00 — JDM Pixel Touge Scene + Stylized 3D Bust */}
           <motion.section
             ref={(el) => { panelRefs.current[0] = el }}
-            style={{ scale: heroScale, opacity: heroOpacity }}
-            className="relative flex h-full w-[100vw] shrink-0 origin-right items-center overflow-hidden border-r border-[#eef0f5]/8"
+            style={{
+              scale: heroScale,
+              opacity: heroOpacity,
+              rotateY: heroRotateY,
+              transformPerspective: 1400,
+            }}
+            className="relative flex h-full w-[100vw] shrink-0 origin-right items-center overflow-hidden border-r border-[#eef0f5]/8 will-change-transform"
           >
+            {/* Amber shutter-hinge highlight lighting up as the hero flips back */}
+            <motion.div
+              style={{ opacity: heroShutterEdgeOp }}
+              className="pointer-events-none absolute inset-y-0 right-0 z-30 w-px bg-[#e8b84b]"
+              aria-hidden="true"
+            />
             <div className="pointer-events-none absolute inset-0">
               {VIDEO_ASSETS.heroNight ? (
                 <video
@@ -457,7 +483,7 @@ export function HorizontalReel({
           {/* PANEL 01 — About & Résumé */}
           <section
             ref={(el) => { panelRefs.current[1] = el }}
-            className="flex h-full w-[66vw] shrink-0 flex-col justify-center border-r border-[#eef0f5]/8 px-16 py-24"
+            className="relative z-10 flex h-full w-[66vw] shrink-0 flex-col justify-center border-r border-[#eef0f5]/8 bg-[#0b0d14] px-16 py-24"
           >
             <p className="font-mono text-xs tabular-nums text-[#7a8296]">01 · About</p>
             <h2 className="mt-3 text-4xl font-medium tracking-[-0.025em] text-[#eef0f5] xl:text-5xl">
@@ -656,6 +682,37 @@ export function HorizontalReel({
                     <DynamicSkyLayer isNight={isNight} variant="journey" />
                   </motion.div>
 
+                  {/* #3 Twin rubber tire-skid marks drawn across asphalt from launch to Overdrive */}
+                  <div
+                    className="pointer-events-none absolute bottom-[8.2%] left-[8.5%] right-[13.5%] z-10 h-6"
+                    aria-hidden="true"
+                  >
+                    {/* Launch line amber ticks */}
+                    <motion.div
+                      style={{ opacity: launchStripOp }}
+                      className="absolute -left-1 inset-y-0 w-1 rounded-full bg-[#e8b84b]/75"
+                    />
+                    <motion.div
+                      style={{ scaleX: skidScaleX, transformOrigin: 'left center' }}
+                      className="flex h-full flex-col justify-between py-0.5 will-change-transform"
+                    >
+                      <div
+                        className="h-[3px] w-full rounded-full"
+                        style={{
+                          background:
+                            'linear-gradient(to right, rgba(7,9,13,0.12), rgba(7,9,13,0.7) 25%, rgba(7,9,13,0.82) 78%, rgba(7,9,13,0.45))',
+                        }}
+                      />
+                      <div
+                        className="h-[3px] w-full rounded-full"
+                        style={{
+                          background:
+                            'linear-gradient(to right, rgba(7,9,13,0.14), rgba(7,9,13,0.74) 22%, rgba(7,9,13,0.86) 80%, rgba(7,9,13,0.48))',
+                        }}
+                      />
+                    </motion.div>
+                  </div>
+
                   <motion.div
                     style={{ left: carJourneyLeft }}
                     className="pointer-events-none absolute bottom-[10%] z-20 w-[18%] max-w-[200px] -translate-x-1/2"
@@ -750,6 +807,37 @@ export function HorizontalReel({
                 className="pointer-events-none absolute -inset-4 rounded-2xl border border-[#e8b84b]/25"
                 aria-hidden="true"
               />
+              {/* #4 Mechanical 6-blade camera aperture iris opening over WX150 */}
+              <motion.div
+                style={{ opacity: irisOp }}
+                className="pointer-events-none absolute -inset-3 z-30 overflow-hidden rounded-2xl"
+                aria-hidden="true"
+              >
+                <svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" className="h-full w-full">
+                  {[0, 60, 120, 180, 240, 300].map((angle) => (
+                    <g key={angle} transform={`rotate(${angle} 100 100)`}>
+                      <g transform="translate(188 18)">
+                        <motion.polygon
+                          points="-88,82 -88,-73 67,-38 57,100"
+                          fill="#0b0d14"
+                          stroke="rgba(238,240,245,0.16)"
+                          strokeWidth="0.9"
+                          style={{ rotate: irisBladeRotate }}
+                        />
+                      </g>
+                    </g>
+                  ))}
+                  <motion.circle
+                    cx="100"
+                    cy="100"
+                    r="62"
+                    fill="none"
+                    stroke="rgba(232,184,75,0.55)"
+                    strokeWidth="0.9"
+                    style={{ scale: irisRingScale, transformBox: 'fill-box', transformOrigin: 'center' }}
+                  />
+                </svg>
+              </motion.div>
               <p className="mb-2 font-mono text-xs tabular-nums text-[#7a8296]">
                 05 · Off the clock · 3D model
               </p>
