@@ -598,37 +598,36 @@ export function SonyWx150Viewer({ isNight, onOpenCamera }: SonyWx150ViewerProps)
 
   return (
     <div className="relative flex flex-col items-center">
-      {/* Subtle flash pulse */}
       {flashBurst && (
-        <div className="pointer-events-none absolute inset-0 z-20 rounded-3xl bg-white/55 blur-xl transition-opacity" />
+        <div className="pointer-events-none absolute inset-0 z-20 rounded-2xl bg-white/45 blur-lg" />
       )}
 
       <div
         ref={mountRef}
-        className="h-[290px] w-full max-w-[460px] cursor-grab touch-none active:cursor-grabbing sm:h-[340px]"
-        aria-label="Interactive 3D Sony Cyber-shot DSC-WX150 camera — drag to rotate"
+        className="h-[288px] w-full max-w-[460px] cursor-grab touch-none active:cursor-grabbing sm:h-[336px]"
+        aria-label="Interactive 3D Sony Cyber-shot DSC-WX150 camera"
       />
 
-      <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+      <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
         <button
           type="button"
           onClick={() => setZoomed((v) => !v)}
-          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-mono text-[11px] font-bold transition ${
+          className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border px-3.5 text-xs font-medium transition-colors duration-150 ${
             zoomed
-              ? 'border-[#ffc93c] bg-[#ffc93c] text-[#0d1026]'
-              : 'border-white/20 bg-white/5 text-[#e6eaf5] hover:border-[#ffc93c]'
+              ? 'border-[#e8b84b]/50 bg-[#1a1e28] text-[#e8b84b]'
+              : 'border-[#eef0f5]/12 bg-[#1a1e28] text-[#eef0f5] hover:border-[#eef0f5]/24'
           }`}
         >
-          <ZoomIn className="h-3.5 w-3.5" />
-          <span>{zoomed ? '10× Tele' : '10× Zoom'}</span>
+          <ZoomIn className="h-4 w-4 text-[#a3a9b8]" strokeWidth={1.5} />
+          <span className="tabular-nums">{zoomed ? '10× Tele' : '10× Zoom'}</span>
         </button>
 
         <button
           type="button"
           onClick={triggerSnap}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-3.5 py-1.5 font-mono text-[11px] font-bold text-[#e6eaf5] transition hover:border-[#e04f6e] hover:text-[#ff94ab]"
+          className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-[#eef0f5]/12 bg-[#1a1e28] px-3.5 text-xs font-medium text-[#eef0f5] transition-colors duration-150 hover:border-[#eef0f5]/24"
         >
-          <Camera className="h-3.5 w-3.5" />
+          <Camera className="h-4 w-4 text-[#a3a9b8]" strokeWidth={1.5} />
           <span>Snap LCD</span>
         </button>
 
@@ -636,26 +635,26 @@ export function SonyWx150Viewer({ isNight, onOpenCamera }: SonyWx150ViewerProps)
           <button
             type="button"
             onClick={onOpenCamera}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#e04f6e] bg-[#e04f6e] px-4 py-1.5 font-mono text-[11px] font-extrabold text-white shadow-[0_0_18px_rgba(224,79,110,0.4)] transition hover:brightness-110 active:scale-95"
+            className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg bg-[#e8b84b] px-4 text-xs font-medium text-[#0b0d14] transition-opacity duration-150 hover:opacity-90 active:scale-[0.98]"
           >
-            <Aperture className="h-3.5 w-3.5" />
-            <span>Shutter · Take photo</span>
+            <Aperture className="h-4 w-4" strokeWidth={1.5} />
+            <span>Open shutter</span>
           </button>
         )}
 
         <button
           type="button"
           onClick={resetView}
-          className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2.5 py-1.5 font-mono text-[11px] text-[#9aa3c2] transition hover:text-white"
+          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[#eef0f5]/12 bg-[#11141c] text-[#a3a9b8] transition-colors duration-150 hover:border-[#eef0f5]/24 hover:text-[#eef0f5]"
           aria-label="Reset camera view"
-          title="Auto-orbit"
+          title="Reset orbit"
         >
-          <RotateCcw className="h-3.5 w-3.5" />
+          <RotateCcw className="h-4 w-4" strokeWidth={1.5} />
         </button>
       </div>
 
-      <p className="mt-2 font-mono text-[10px] tracking-wider text-[#9aa3c2]">
-        Sony Cyber-shot DSC-WX150 (Blue) · 95×56×22 mm · drag 360° (see LCD on back)
+      <p className="mt-2.5 font-mono text-xs tabular-nums text-[#7a8296]">
+        Sony Cyber-shot DSC-WX150 (Blue) · 95×56×22 mm · drag to orbit
       </p>
     </div>
   )

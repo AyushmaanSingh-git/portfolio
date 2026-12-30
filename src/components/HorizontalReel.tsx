@@ -3,8 +3,8 @@ import { motion, AnimatePresence, useScroll, useTransform, useMotionValueEvent }
 import {
   Sun,
   Moon,
-  Music2,
   Volume2,
+  VolumeX,
   MessageSquare,
   ArrowUpRight,
   Disc3,
@@ -48,9 +48,9 @@ const CHAPTERS = [
 // Piecewise scroll timeline (outer container is 1120vh tall):
 //   0.00 -> 0.05  : Hero showcase (Panel 00 holds flush at 0)
 //   0.05 -> 0.26  : Horizontal glide Panel 00 -> Panel 03 (passes About & Work)
-//   0.26 -> 0.52  : Panel 03 Gearbox HOLD — scrolling drives car through ALL 7 gears (0 -> 6)!
+//   0.26 -> 0.52  : Panel 03 Gearbox HOLD — scrolling drives car through ALL 7 gears (0 -> 6)
 //   0.52 -> 0.60  : Horizontal glide Panel 03 -> Panel 04
-//   0.60 -> 0.79  : Panel 04 Supra MKIV Hood HOLD — hood opens & 12 tools rise from the 2JZ bay!
+//   0.60 -> 0.79  : Panel 04 Supra MKIV Hood HOLD — hood opens & 12 tools rise from the 2JZ bay
 //   0.79 -> 1.00  : Horizontal glide Panel 04 -> Panel 06 (passes Blue WX150 & Contact)
 const T_HERO_END = 0.05
 const T_GEAR_START = 0.26
@@ -82,7 +82,6 @@ export function HorizontalReel({
   const [carDir, setCarDir] = useState<1 | -1>(1)
   const [burstKey, setBurstKey] = useState(0)
 
-  // Live scroll-driven gearbox state (0.0 -> 6.0)
   const [gearFloat, setGearFloat] = useState(0)
   const [gearIdx, setGearIdx] = useState(0)
   const [journeyMoving, setJourneyMoving] = useState(false)
@@ -124,17 +123,12 @@ export function HorizontalReel({
   const maxGearIdx = stops.length - 1
   const gearLabels = stops.map((s) => s.gear)
 
-  // Main Left -> Right cinema rail with clean holds on Panel 03 (Gearbox) & Panel 04 (Toolkit unwrap)!
   const reelX = useTransform(
     scrollYProgress,
     [0, T_HERO_END, T_GEAR_START, T_GEAR_END, T_TOOL_START, T_TOOL_END, 1],
     [0, 0, -journeyOffset, -journeyOffset, -toolkitOffset, -toolkitOffset, -maxTranslate],
   )
 
-  // Subtle depth zoom on Hero backdrop as user begins scrolling
-  const heroZoomScale = useTransform(scrollYProgress, [0, 0.14], [1.0, 1.1])
-
-  // Continuous gearbox car progress inside Panel 03
   const gearFloatMV = useTransform(scrollYProgress, [T_GEAR_START, T_GEAR_END], [0, maxGearIdx], {
     clamp: true,
   })
@@ -142,12 +136,10 @@ export function HorizontalReel({
   const journeyBgX = useTransform(gearFloatMV, [0, maxGearIdx], ['0%', '-6%'])
   const gearProgressFill = useTransform(gearFloatMV, [0, maxGearIdx], ['0%', '100%'])
 
-  // Sequential gift-box unwrap progress inside Panel 04
   const toolkitProgress = useTransform(scrollYProgress, [T_TOOL_START, T_TOOL_END], [0, 1], {
     clamp: true,
   })
 
-  // Global mini JDM coupe scrubber sliding along bottom hairline road 0% -> 100%
   const scrubberLeft = useTransform(scrollYProgress, [0, 1], ['2%', '96%'])
   const scrubberFill = useTransform(scrollYProgress, [0, 1], ['0%', '100%'])
 
@@ -181,7 +173,6 @@ export function HorizontalReel({
       setJourneyMoving(false)
     }, 170)
 
-    // Update live gear float & active gear index continuously from scroll
     const rawGear =
       v <= T_GEAR_START
         ? 0
@@ -196,7 +187,6 @@ export function HorizontalReel({
       setBurstKey((k) => k + 1)
     }
 
-    // Track active chapter indicator
     let nextCh = 0
     if (v >= T_TOOL_END + 0.01) {
       const span = Math.max(1, maxTranslate - toolkitOffset)
@@ -240,7 +230,6 @@ export function HorizontalReel({
     jumpToProgress(p)
   }
 
-  // Keyboard Left/Right + social shortcuts
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName
@@ -279,102 +268,99 @@ export function HorizontalReel({
 
   return (
     <div ref={outerRef} className="relative hidden lg:block" style={{ height: '1120vh' }}>
-      {/* Quiet Fixed Top Bar */}
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex items-center justify-between px-8 py-5">
+      {/* Quiet Fixed Top Bar (60px) */}
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between border-b border-[#eef0f5]/8 bg-[#0b0d14]/72 px-8 backdrop-blur-md">
         <button
           type="button"
           onClick={() => jumpToChapter(0)}
-          className="pointer-events-auto group flex cursor-pointer items-center gap-3"
+          className="pointer-events-auto flex cursor-pointer items-center gap-3"
         >
           <img
             src="/images/avatar.jpg"
-            alt="Ayushmaan Singh profile photo"
-            className="h-9 w-9 rounded-full border border-[#f7f3e8]/60 object-cover transition group-hover:scale-105"
+            alt="Ayushmaan Singh"
+            className="h-8 w-8 rounded-full border border-[#eef0f5]/16 object-cover"
           />
           <div className="text-left leading-tight">
-            <p className="font-display text-sm font-bold tracking-wide text-[#f7f3e8] drop-shadow">
-              Ayushmaan Singh
-            </p>
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#b8bfd6]">
+            <p className="text-sm font-medium text-[#eef0f5]">Ayushmaan Singh</p>
+            <p className="font-mono text-xs tabular-nums text-[#7a8296]">
               {CHAPTERS[activeChapter].id} · {CHAPTERS[activeChapter].label}
             </p>
           </div>
         </button>
 
-        <nav className="pointer-events-auto flex items-center gap-5 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#e6eaf5]">
+        <nav className="pointer-events-auto flex items-center gap-6 text-sm text-[#a3a9b8]">
           <button
             type="button"
             onClick={onOpenCamera}
-            className="inline-flex cursor-pointer items-center gap-1.5 text-[#ff94ab] transition hover:text-[#ffc93c]"
+            className="inline-flex cursor-pointer items-center gap-2 transition-colors duration-150 hover:text-[#eef0f5]"
           >
-            <Aperture className="h-3.5 w-3.5" />
-            <span>Snap</span>
+            <Aperture className="h-4 w-4 text-[#7a8296]" strokeWidth={1.5} />
+            <span>Camera</span>
           </button>
           <button
             type="button"
             onClick={onToggleTheme}
-            className="inline-flex cursor-pointer items-center gap-1.5 transition hover:text-[#ffc93c]"
+            className="inline-flex cursor-pointer items-center gap-2 transition-colors duration-150 hover:text-[#eef0f5]"
           >
-            {isNight ? <Sun className="h-3.5 w-3.5 text-[#ffc93c]" /> : <Moon className="h-3.5 w-3.5" />}
+            {isNight
+              ? <Sun className="h-4 w-4 text-[#7a8296]" strokeWidth={1.5} />
+              : <Moon className="h-4 w-4 text-[#7a8296]" strokeWidth={1.5} />}
             <span>{isNight ? 'Day' : 'Night'}</span>
           </button>
           <button
             type="button"
             onClick={onToggleMusic}
-            className="inline-flex cursor-pointer items-center gap-1.5 transition hover:text-[#ffc93c]"
+            className="inline-flex cursor-pointer items-center gap-2 transition-colors duration-150 hover:text-[#eef0f5]"
           >
-            {musicPlaying ? <Volume2 className="h-3.5 w-3.5 text-[#ffc93c]" /> : <Music2 className="h-3.5 w-3.5" />}
-            <span>{musicPlaying ? 'On' : 'Sound'}</span>
+            {musicPlaying
+              ? <Volume2 className="h-4 w-4 text-[#e8b84b]" strokeWidth={1.5} />
+              : <VolumeX className="h-4 w-4 text-[#7a8296]" strokeWidth={1.5} />}
+            <span>{musicPlaying ? 'Audio on' : 'Audio'}</span>
           </button>
           <button
             type="button"
             onClick={onOpenAsk}
-            className="inline-flex cursor-pointer items-center gap-1.5 transition hover:text-[#ffc93c]"
+            className="inline-flex cursor-pointer items-center gap-2 transition-colors duration-150 hover:text-[#eef0f5]"
           >
-            <MessageSquare className="h-3.5 w-3.5" />
+            <MessageSquare className="h-4 w-4 text-[#7a8296]" strokeWidth={1.5} />
             <span>Ask</span>
           </button>
           <button
             type="button"
             onClick={onOpenResume}
-            className="inline-flex cursor-pointer items-center gap-1 border-b border-[#ffc93c] pb-0.5 text-[#ffc93c] transition hover:opacity-80"
+            className="ink-raised inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg px-3.5 text-sm font-medium text-[#eef0f5] transition-colors duration-150 hover:border-[#eef0f5]/24"
           >
             <span>Resume</span>
-            <ArrowUpRight className="h-3.5 w-3.5" />
+            <ArrowUpRight className="h-4 w-4 text-[#a3a9b8]" strokeWidth={1.5} />
           </button>
         </nav>
       </header>
 
       {/* Sticky Full-Viewport Horizontal Stage */}
-      <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#0d1026]">
+      <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#0b0d14]">
         <motion.div
           ref={reelRef}
           style={{ x: reelX }}
           className="flex h-full w-max items-stretch will-change-transform"
         >
-          {/* ================================================================ */}
-          {/* PANEL 00 — Original JDM Touge Backdrop + 3D Ayushmaan Centerpiece */}
-          {/* ================================================================ */}
+          {/* PANEL 00 — JDM Pixel Touge Scene + Stylized 3D Bust */}
           <section
             ref={(el) => { panelRefs.current[0] = el }}
-            className="relative flex h-full w-[100vw] shrink-0 items-center overflow-hidden border-r border-white/10"
+            className="relative flex h-full w-[100vw] shrink-0 items-center overflow-hidden border-r border-[#eef0f5]/8"
           >
-            <motion.div
-              style={{ scale: heroZoomScale }}
-              className="pointer-events-none absolute inset-0 origin-center"
-            >
+            <div className="pointer-events-none absolute inset-0">
               {VIDEO_ASSETS.heroNight ? (
                 <video
                   src={VIDEO_ASSETS.heroNight}
                   poster="/images/hero-night-pixel.jpg"
                   autoPlay loop muted playsInline
-                  className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${isNight ? 'opacity-100' : 'opacity-0'}`}
+                  className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${isNight ? 'opacity-100' : 'opacity-0'}`}
                 />
               ) : (
                 <img
                   src="/images/hero-night-pixel.jpg"
                   alt="Midnight pixel-art JDM touge scene"
-                  className={`pixelated absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${isNight ? 'opacity-100' : 'opacity-0'}`}
+                  className={`pixelated absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${isNight ? 'opacity-100' : 'opacity-0'}`}
                 />
               )}
               {VIDEO_ASSETS.heroDay ? (
@@ -382,106 +368,101 @@ export function HorizontalReel({
                   src={VIDEO_ASSETS.heroDay}
                   poster="/images/hero-day-pixel.jpg"
                   autoPlay loop muted playsInline
-                  className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${isNight ? 'opacity-0' : 'opacity-100'}`}
+                  className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${isNight ? 'opacity-0' : 'opacity-100'}`}
                 />
               ) : (
                 <img
                   src="/images/hero-day-pixel.jpg"
                   alt="Golden-hour pixel-art Japanese coastal pass"
-                  className={`pixelated absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${isNight ? 'opacity-0' : 'opacity-100'}`}
+                  className={`pixelated absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${isNight ? 'opacity-0' : 'opacity-100'}`}
                 />
               )}
               <DynamicSkyLayer isNight={isNight} variant="hero" />
-              <div className="scanlines absolute inset-0 opacity-30" />
-            </motion.div>
+            </div>
 
-            {/* Atmospheric scrim keeping original JDM garage & cars vividly visible */}
+            {/* Calm left scrim so text sits on clean contrast */}
             <div
-              className={`pointer-events-none absolute inset-0 transition-opacity duration-700 ${
+              className={`pointer-events-none absolute inset-0 ${
                 isNight
-                  ? 'bg-gradient-to-r from-[#0d1026]/82 via-[#0d1026]/32 to-[#0d1026]/28'
-                  : 'bg-gradient-to-r from-[#0d1026]/58 via-[#0d1026]/12 to-transparent'
+                  ? 'bg-gradient-to-r from-[#0b0d14]/88 via-[#0b0d14]/48 to-[#0b0d14]/28'
+                  : 'bg-gradient-to-r from-[#0b0d14]/76 via-[#0b0d14]/32 to-[#0b0d14]/12'
               }`}
             />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#0d1026]/85 to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#0b0d14] to-transparent" />
 
-            <div className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-12 items-center gap-8 px-12 pt-10">
-              {/* Left Editorial Intro */}
-              <div className="col-span-6 text-left">
-                <p className="font-hand text-[32px] text-[#ffc93c] drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
-                  hey, Ayushmaan here
-                </p>
-                <h1 className="mt-1 font-display text-[clamp(3.2rem,5.4vw,5rem)] font-bold leading-[0.98] tracking-[-0.04em] text-[#f7f3e8] drop-shadow-[0_6px_26px_rgba(0,0,0,0.75)]">
+            <div className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-12 items-center gap-8 px-12 pt-8">
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="col-span-6 space-y-5 text-left"
+              >
+                <p className="font-mono text-xs text-[#a3a9b8]">Graphic Era · Dehradun</p>
+                <h1 className="text-[clamp(3rem,5vw,4.5rem)] font-medium leading-[1.03] tracking-[-0.03em] text-[#eef0f5]">
                   Ayushmaan<br />Singh
                 </h1>
-                <p className="mt-4 max-w-md text-[15px] font-medium leading-relaxed text-[#eef1fa]/92 drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
-                  1st-year B.Tech CSE undergrad at Graphic Era, Dehradun — C, Python, software &amp; late-night JDM aesthetics.
+                <p className="max-w-md text-base leading-relaxed text-[#a3a9b8]">
+                  First-year B.Tech CSE student learning C and Python, building small software tools, and shooting vintage Sony CCD cameras.
                 </p>
 
-                <div className="mt-7 flex flex-wrap items-center gap-3.5">
+                <div className="flex flex-wrap items-center gap-3 pt-1">
                   <button
                     type="button"
-                    onClick={() => jumpToChapter(3)}
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#ffc93c] px-5 py-2.5 font-mono text-xs font-extrabold uppercase tracking-wider text-[#0d1026] shadow-xl transition hover:brightness-105"
+                    onClick={() => jumpToChapter(2)}
+                    className="inline-flex h-11 cursor-pointer items-center rounded-lg bg-[#e8b84b] px-5 text-sm font-medium text-[#0b0d14] transition-opacity duration-150 hover:opacity-90 active:scale-[0.98]"
                   >
-                    <span>Start the drive →</span>
+                    View work
                   </button>
                   <button
                     type="button"
                     onClick={onOpenCamera}
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#f7f3e8]/45 bg-[#0d1026]/65 px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#f7f3e8] backdrop-blur-sm transition hover:border-[#e04f6e] hover:text-[#ff94ab]"
+                    className="ink-raised inline-flex h-11 cursor-pointer items-center gap-2 rounded-lg px-4 text-sm font-medium text-[#eef0f5] transition-colors duration-150 hover:border-[#eef0f5]/24 active:scale-[0.98]"
                   >
-                    <Aperture className="h-3.5 w-3.5" />
-                    <span>Shutter</span>
+                    <Aperture className="h-4 w-4 text-[#a3a9b8]" strokeWidth={1.5} />
+                    <span>Open shutter</span>
                   </button>
                 </div>
 
-                <p className="mt-8 font-mono text-[10.5px] uppercase tracking-[0.26em] text-[#ffc93c]/90">
-                  scroll down to move right →
-                </p>
-              </div>
+                <div className="flex items-center gap-2 pt-3 text-xs text-[#7a8296]">
+                  <span className="keycap">→</span>
+                  <span>Scroll down to move right</span>
+                </div>
+              </motion.div>
 
-              {/* Right 3D Character Centerpiece floating directly over the JDM Touge */}
               <div className="col-span-6 flex justify-center">
                 <AyushmaanHero3D isNight={isNight} />
               </div>
             </div>
           </section>
 
-          {/* ================================================================ */}
-          {/* PANEL 01 — Résumé & Story                                        */}
-          {/* ================================================================ */}
+          {/* PANEL 01 — About & Résumé */}
           <section
             ref={(el) => { panelRefs.current[1] = el }}
-            className="flex h-full w-[66vw] shrink-0 flex-col justify-center border-r border-white/12 px-16 py-24"
+            className="flex h-full w-[66vw] shrink-0 flex-col justify-center border-r border-[#eef0f5]/8 px-16 py-24"
           >
-            <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#ffc93c]">
-              01 · About &amp; Résumé
-            </p>
-            <h2 className="mt-3 font-display text-5xl font-bold tracking-[-0.03em] text-[#f7f3e8]">
-              Calm focus, <span className="hl-yellow">clean code.</span>
+            <p className="font-mono text-xs tabular-nums text-[#7a8296]">01 · About</p>
+            <h2 className="mt-3 text-4xl font-medium tracking-[-0.025em] text-[#eef0f5] xl:text-5xl">
+              Background and education
             </h2>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-[#c4cae0]">
-              1st-year B.Tech CSE undergrad at <span className="font-semibold text-[#f7f3e8]">Graphic Era, Dehradun</span>.
-              Currently mastering the fundamentals of <span className="text-[#ffc93c]">C</span> and{' '}
-              <span className="text-[#ffc93c]">Python</span>. All experience entries below are clean templates ready to fill in later.
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-[#a3a9b8]">
+              First-year B.Tech CSE student at Graphic Era, Dehradun, focused on C and Python fundamentals. Experience and project entries below are editable template slots ready to fill in later.
             </p>
 
-            <div className="mt-10 max-w-xl space-y-6 border-l border-white/20 pl-6">
+            <div className="mt-10 max-w-xl space-y-6 border-l border-[#eef0f5]/12 pl-6">
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-widest text-[#ffc93c]">2026 — PRESENT</p>
-                <h3 className="mt-1 font-display text-xl font-bold text-[#f7f3e8]">Graphic Era University</h3>
-                <p className="text-sm text-[#b8bfd6]">B.Tech in Computer Science &amp; Engineering · Dehradun</p>
+                <p className="font-mono text-xs tabular-nums text-[#e8b84b]">2026 — present</p>
+                <h3 className="mt-1 text-lg font-medium text-[#eef0f5]">Graphic Era University</h3>
+                <p className="text-sm text-[#a3a9b8]">B.Tech in Computer Science and Engineering · Dehradun</p>
               </div>
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-widest text-[#9aa3c2]">YYYY — YYYY · TEMPLATE</p>
-                <h3 className="mt-1 font-display text-xl font-bold text-[#f7f3e8]/85">[Experience / Club Slot]</h3>
-                <p className="text-sm text-[#9aa3c2]">Swap in internships, hackathons, or roles later in portfolio.ts.</p>
+                <p className="font-mono text-xs tabular-nums text-[#7a8296]">YYYY — YYYY · Template</p>
+                <h3 className="mt-1 text-lg font-medium text-[#eef0f5]">[Experience or club slot]</h3>
+                <p className="text-sm text-[#7a8296]">Add internships, hackathons, or roles in src/data/portfolio.ts.</p>
               </div>
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-widest text-[#9aa3c2]">NOW · TEMPLATE</p>
-                <h3 className="mt-1 font-display text-xl font-bold text-[#f7f3e8]/85">[Currently Building]</h3>
-                <p className="text-sm text-[#9aa3c2]">Placeholder slot for your active project or focus area.</p>
+                <p className="font-mono text-xs tabular-nums text-[#7a8296]">Now · Template</p>
+                <h3 className="mt-1 text-lg font-medium text-[#eef0f5]">[Current focus]</h3>
+                <p className="text-sm text-[#7a8296]">Placeholder for your active project or coursework focus.</p>
               </div>
             </div>
 
@@ -489,49 +470,45 @@ export function HorizontalReel({
               <button
                 type="button"
                 onClick={onOpenResume}
-                className="inline-flex cursor-pointer items-center gap-2 border-b-2 border-[#ffc93c] pb-1 font-mono text-xs font-bold uppercase tracking-wider text-[#ffc93c] transition hover:opacity-80"
+                className="ink-raised inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg px-4 text-sm font-medium text-[#eef0f5] transition-colors duration-150 hover:border-[#eef0f5]/24"
               >
-                <span>Open printable résumé</span>
-                <ArrowUpRight className="h-4 w-4" />
+                <span>Open resume</span>
+                <ArrowUpRight className="h-4 w-4 text-[#a3a9b8]" strokeWidth={1.5} />
               </button>
               <a
                 href="https://github.com/AyushmaanSingh-git"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#b8bfd6] transition hover:text-white"
+                className="inline-flex items-center gap-1.5 font-mono text-xs text-[#a3a9b8] transition-colors hover:text-[#eef0f5]"
               >
-                <span>github/AyushmaanSingh-git</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
+                <span>github.com/AyushmaanSingh-git</span>
+                <ArrowUpRight className="h-4 w-4 text-[#7a8296]" strokeWidth={1.5} />
               </a>
             </div>
           </section>
 
-          {/* ================================================================ */}
-          {/* PANEL 02 — Selected Work                                         */}
-          {/* ================================================================ */}
+          {/* PANEL 02 — Selected Work */}
           <section
             ref={(el) => { panelRefs.current[2] = el }}
-            className="flex h-full w-[74vw] shrink-0 flex-col justify-center border-r border-white/12 px-16 py-24"
+            className="flex h-full w-[74vw] shrink-0 flex-col justify-center border-r border-[#eef0f5]/8 px-16 py-24"
           >
             <div className="flex items-end justify-between gap-6">
               <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#2fd3b6]">
-                  02 · Selected Work (Template)
-                </p>
-                <h2 className="mt-2 font-display text-5xl font-bold tracking-[-0.03em] text-[#f7f3e8]">
+                <p className="font-mono text-xs tabular-nums text-[#7a8296]">02 · Selected work · Template</p>
+                <h2 className="mt-2 text-4xl font-medium tracking-[-0.025em] text-[#eef0f5] xl:text-5xl">
                   Works
                 </h2>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1 rounded-lg border border-[#eef0f5]/8 bg-[#11141c] p-1">
                 {PORTFOLIO.work.categories.map((cat) => (
                   <button
                     key={cat}
                     type="button"
                     onClick={() => setWorkFilter(cat)}
-                    className={`cursor-pointer rounded-full border px-3.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider transition ${
+                    className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium transition-colors duration-150 ${
                       workFilter === cat
-                        ? 'border-[#f7f3e8] bg-[#f7f3e8] text-[#0d1026]'
-                        : 'border-white/20 text-[#b8bfd6] hover:border-white/50 hover:text-white'
+                        ? 'bg-[#1a1e28] text-[#eef0f5]'
+                        : 'text-[#7a8296] hover:text-[#a3a9b8]'
                     }`}
                   >
                     {cat}
@@ -541,8 +518,8 @@ export function HorizontalReel({
             </div>
 
             <div className="mt-10 grid grid-cols-12 items-start gap-10">
-              <div className="col-span-7 divide-y divide-white/15 border-t border-b border-white/15">
-                {filteredProjects.map((project) => {
+              <div className="col-span-7 divide-y divide-[#eef0f5]/8 border-t border-b border-[#eef0f5]/8">
+                {filteredProjects.map((project, idx) => {
                   const isHov = hoveredWork?.id === project.id
                   return (
                     <button
@@ -550,19 +527,19 @@ export function HorizontalReel({
                       type="button"
                       onMouseEnter={() => setHoveredWork(project)}
                       onClick={() => onSelectProject(project)}
-                      className="group flex w-full cursor-pointer items-center justify-between py-4 text-left transition hover:pl-2"
+                      className="flex w-full cursor-pointer items-center justify-between py-4 text-left transition-colors duration-150"
                     >
-                      <div>
-                        <span className="font-mono text-[10px] text-[#ffc93c]">{project.code}</span>
-                        <p className={`font-display text-2xl font-bold transition ${isHov ? 'text-[#ffc93c]' : 'text-[#f7f3e8]'}`}>
+                      <div className="flex items-baseline gap-4">
+                        <span className={`font-mono text-xs tabular-nums ${isHov ? 'text-[#e8b84b]' : 'text-[#7a8296]'}`}>
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <p className={`text-xl font-medium transition-colors duration-150 ${isHov ? 'text-[#e8b84b]' : 'text-[#eef0f5]'}`}>
                           {project.title}
                         </p>
                       </div>
                       <div className="flex items-center gap-4">
-                        <span className="font-mono text-[10px] uppercase tracking-wider text-[#9aa3c2]">
-                          {project.category}
-                        </span>
-                        <ArrowUpRight className="h-4 w-4 text-[#9aa3c2] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#ffc93c]" />
+                        <span className="text-xs text-[#7a8296]">{project.category}</span>
+                        <ArrowUpRight className={`h-4 w-4 transition-colors duration-150 ${isHov ? 'text-[#e8b84b]' : 'text-[#7a8296]'}`} strokeWidth={1.5} />
                       </div>
                     </button>
                   )
@@ -574,18 +551,16 @@ export function HorizontalReel({
                   const p = hoveredWork ?? filteredProjects[0]
                   if (!p) return null
                   return (
-                    <div className="rounded-2xl border border-white/20 bg-[#141938]/90 p-6 shadow-2xl">
-                      <div className="flex items-center justify-between">
-                        <span className="rounded-full bg-[#ffc93c] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#0d1026]">
-                          {p.status}
-                        </span>
-                        <span className="font-mono text-[11px] text-[#9aa3c2]">{p.year}</span>
+                    <div className="ink-card rounded-2xl p-6">
+                      <div className="flex items-center justify-between font-mono text-xs tabular-nums text-[#7a8296]">
+                        <span>{p.status}</span>
+                        <span>{p.year}</span>
                       </div>
-                      <h3 className="mt-4 font-display text-2xl font-bold text-[#f7f3e8]">{p.title}</h3>
-                      <p className="mt-2 text-sm leading-relaxed text-[#cfd4e6]">{p.tagline}</p>
-                      <div className="mt-4 flex flex-wrap gap-1.5">
+                      <h3 className="mt-4 text-2xl font-medium text-[#eef0f5]">{p.title}</h3>
+                      <p className="mt-2 text-sm leading-relaxed text-[#a3a9b8]">{p.tagline}</p>
+                      <div className="mt-5 flex flex-wrap gap-2">
                         {p.stack.map((s) => (
-                          <span key={s} className="rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 font-mono text-[10px] text-[#b8bfd6]">
+                          <span key={s} className="rounded-md border border-[#eef0f5]/10 bg-[#1a1e28] px-2.5 py-1 font-mono text-xs text-[#a3a9b8]">
                             {s}
                           </span>
                         ))}
@@ -593,9 +568,10 @@ export function HorizontalReel({
                       <button
                         type="button"
                         onClick={() => onSelectProject(p)}
-                        className="mt-5 inline-flex cursor-pointer items-center gap-1.5 border-b border-[#ffc93c] pb-0.5 font-mono text-xs font-bold text-[#ffc93c]"
+                        className="mt-6 inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-[#e8b84b] transition-opacity hover:opacity-80"
                       >
-                        Open spec sheet <ArrowUpRight className="h-3.5 w-3.5" />
+                        <span>Open spec sheet</span>
+                        <ArrowUpRight className="h-4 w-4" strokeWidth={1.5} />
                       </button>
                     </div>
                   )
@@ -604,28 +580,25 @@ export function HorizontalReel({
             </div>
           </section>
 
-          {/* ================================================================ */}
-          {/* PANEL 03 — Scroll-Driven Gearbox (NO arrows! RPM + H-Shifter!)   */}
-          {/* ================================================================ */}
+          {/* PANEL 03 — Scroll-Driven Gearbox (1st -> Overdrive) */}
           <section
             ref={(el) => { panelRefs.current[3] = el }}
-            className="flex h-full w-[100vw] shrink-0 flex-col justify-center border-r border-white/12 px-14 pt-16 pb-16"
+            className="flex h-full w-[100vw] shrink-0 flex-col justify-center border-r border-[#eef0f5]/8 px-14 pt-20 pb-16"
           >
             <div className="mx-auto w-full max-w-6xl">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#e99824]">
-                    {PORTFOLIO.journey.eyebrow}
+                  <p className="font-mono text-xs tabular-nums text-[#7a8296]">
+                    03 · {PORTFOLIO.journey.eyebrow}
                   </p>
-                  <h2 className="mt-1.5 font-display text-4xl font-bold tracking-[-0.03em] text-[#f7f3e8] xl:text-5xl">
-                    Shift through the chapters.
+                  <h2 className="mt-2 text-4xl font-medium tracking-[-0.025em] text-[#eef0f5] xl:text-5xl">
+                    Milestones in seven gears
                   </h2>
-                  <p className="mt-1 font-mono text-[11px] text-[#9aa3c2]">
-                    Keep scrolling — every gear from 1st through Overdrive advances automatically.
+                  <p className="mt-1.5 text-sm text-[#a3a9b8]">
+                    Scroll to drive from 1st gear through Overdrive
                   </p>
                 </div>
 
-                {/* Live Analog RPM Tachometer + H-Pattern Gear Shifter */}
                 <RpmShifterGauge
                   gearFloat={gearFloat}
                   gearIndex={gearIdx}
@@ -633,8 +606,8 @@ export function HorizontalReel({
                 />
               </div>
 
-              <div className="relative mt-5 overflow-hidden rounded-3xl border-2 border-[#f7f3e8]/85 shadow-2xl">
-                <div className="relative aspect-[16/7.0] w-full overflow-hidden">
+              <div className="relative mt-6 overflow-hidden rounded-2xl border border-[#eef0f5]/12 bg-[#11141c]">
+                <div className="relative aspect-[16/6.8] w-full overflow-hidden">
                   <motion.div
                     style={{ x: journeyBgX }}
                     className="absolute inset-y-0 -left-[1%] w-[108%]"
@@ -654,10 +627,8 @@ export function HorizontalReel({
                       />
                     )}
                     <DynamicSkyLayer isNight={isNight} variant="journey" />
-                    <div className="scanlines absolute inset-0 opacity-30" />
                   </motion.div>
 
-                  {/* Scroll-synced Coupe cruising through Gears 1 -> Overdrive */}
                   <motion.div
                     style={{ left: carJourneyLeft }}
                     className="pointer-events-none absolute bottom-[10%] z-20 w-[18%] max-w-[200px] -translate-x-1/2"
@@ -670,32 +641,27 @@ export function HorizontalReel({
                     />
                   </motion.div>
 
-                  {/* Active Gear Milestone Card (smooth swap as each gear engages!) */}
-                  <div className="absolute right-6 top-6 z-30 w-[330px]">
+                  <div className="absolute right-6 top-6 z-30 w-80">
                     <AnimatePresence mode="wait">
                       <motion.div
                         key={currentGear.id}
-                        initial={{ opacity: 0, y: 8, scale: 0.98 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: -8, scale: 0.98 }}
-                        transition={{ duration: 0.22 }}
-                        className="rounded-2xl border border-white/20 bg-[#111633]/92 p-5 shadow-2xl backdrop-blur-md"
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                        className="rounded-xl border border-[#eef0f5]/12 bg-[#11141c]/92 p-5 backdrop-blur-md"
                       >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="rounded-full bg-[#ffc93c] px-2.5 py-0.5 font-mono text-[10px] font-extrabold text-[#0d1026]">
-                            {currentGear.year}
-                          </span>
-                          <span className="font-mono text-[10px] uppercase tracking-widest text-[#9aa3c2]">
-                            {currentGear.location}
-                          </span>
+                        <div className="flex items-center justify-between gap-2 font-mono text-xs tabular-nums">
+                          <span className="text-[#e8b84b]">{currentGear.year}</span>
+                          <span className="text-[#7a8296]">{currentGear.location}</span>
                         </div>
-                        <h3 className="mt-3 font-display text-2xl font-bold text-[#f7f3e8]">
+                        <h3 className="mt-2 text-xl font-medium text-[#eef0f5]">
                           {currentGear.title}
                         </h3>
-                        <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-[#ffc93c]">
+                        <p className="mt-1 font-mono text-xs text-[#7a8296]">
                           {currentGear.subtitle}
                         </p>
-                        <p className="mt-2 text-xs leading-relaxed text-[#cfd4e6]">
+                        <p className="mt-2 text-xs leading-relaxed text-[#a3a9b8]">
                           {currentGear.description}
                         </p>
                       </motion.div>
@@ -704,13 +670,13 @@ export function HorizontalReel({
                 </div>
               </div>
 
-              {/* Clean Gear Indicator Strip (no Prev/Next arrows — scroll drives it, click optional) */}
+              {/* Single-hue segmented gear bar */}
               <div className="mt-4 flex items-center gap-3">
-                <div className="relative flex flex-1 items-center justify-between rounded-full border border-white/15 bg-[#111633]/90 px-4 py-2">
-                  <div className="pointer-events-none absolute inset-x-8 top-1/2 h-[2px] -translate-y-1/2 bg-white/12">
+                <div className="ink-card relative flex flex-1 items-center justify-between rounded-xl px-4 py-2">
+                  <div className="pointer-events-none absolute inset-x-8 top-1/2 h-px -translate-y-1/2 bg-[#eef0f5]/10">
                     <motion.div
                       style={{ width: gearProgressFill }}
-                      className="h-full bg-gradient-to-r from-[#ffc93c] via-[#1ea68f] to-[#e04f6e]"
+                      className="h-full bg-[#e8b84b]"
                     />
                   </div>
                   {stops.map((s, idx) => {
@@ -721,12 +687,12 @@ export function HorizontalReel({
                         key={s.id}
                         type="button"
                         onClick={() => jumpToGear(idx)}
-                        className={`relative z-10 cursor-pointer rounded-full border px-3 py-1 font-mono text-[10px] font-bold transition ${
+                        className={`relative z-10 cursor-pointer rounded-md border px-3 py-1 font-mono text-xs tabular-nums transition-colors duration-150 ${
                           isActive
-                            ? 'border-[#ffc93c] bg-[#ffc93c] text-[#0d1026] shadow-[0_0_12px_rgba(255,201,60,0.45)]'
+                            ? 'border-[#e8b84b] bg-[#e8b84b] text-[#0b0d14]'
                             : isPassed
-                              ? 'border-[#ffc93c]/60 bg-[#1c244f] text-[#ffc93c]'
-                              : 'border-white/20 bg-[#111633] text-[#9aa3c2] hover:border-white/50 hover:text-white'
+                              ? 'border-[#e8b84b]/40 bg-[#1a1e28] text-[#e8b84b]'
+                              : 'border-[#eef0f5]/10 bg-[#11141c] text-[#7a8296] hover:text-[#eef0f5]'
                         }`}
                       >
                         {s.year}
@@ -738,189 +704,176 @@ export function HorizontalReel({
             </div>
           </section>
 
-          {/* ================================================================ */}
-          {/* PANEL 04 — Supra MKIV Hood Opening Toolkit (3D JZA80 2JZ-GTE!)   */}
-          {/* ================================================================ */}
+          {/* PANEL 04 — Supra MKIV Hood Opening Toolkit */}
           <section
             ref={(el) => { panelRefs.current[4] = el }}
-            className="grain-overlay flex h-full w-[100vw] shrink-0 flex-col justify-center overflow-hidden border-r border-white/12 bg-[#0d1026] px-12 pt-14 pb-14"
+            className="flex h-full w-[100vw] shrink-0 flex-col justify-center overflow-hidden border-r border-[#eef0f5]/8 bg-[#0b0d14] px-12 pt-16 pb-16"
           >
             <ToolkitGiftStage progress={toolkitProgress} />
           </section>
 
-          {/* ================================================================ */}
-          {/* PANEL 05 — 3D Sony DSC-WX150 Cyber-shot + Live Shutter Feature   */}
-          {/* ================================================================ */}
+          {/* PANEL 05 — 3D Sony DSC-WX150 Blue + Off the Clock */}
           <section
             ref={(el) => { panelRefs.current[5] = el }}
-            className="flex h-full w-[86vw] shrink-0 items-center gap-12 border-r border-white/12 px-16 py-24"
+            className="flex h-full w-[86vw] shrink-0 items-center gap-12 border-r border-[#eef0f5]/8 px-16 py-24"
           >
             <div className="flex w-[48%] flex-col items-center">
-              <p className="mb-1 font-mono text-[11px] uppercase tracking-[0.24em] text-[#ff8aa3]">
-                05 · Off the Clock · 3D Model
+              <p className="mb-2 font-mono text-xs tabular-nums text-[#7a8296]">
+                05 · Off the clock · 3D model
               </p>
               <SonyWx150Viewer isNight={isNight} onOpenCamera={onOpenCamera} />
             </div>
 
-            <div className="w-[52%] max-w-lg space-y-4">
-              <h2 className="font-display text-4xl font-bold tracking-[-0.03em] text-[#f7f3e8]">
-                Calm hands, <span className="hl-crimson">busy head.</span>
-              </h2>
-              <div className="grid grid-cols-2 gap-3.5">
-                <div className="rounded-2xl border border-white/15 bg-[#fcf9f2] p-4 text-[#0d1026]">
-                  <p className="font-mono text-[9px] font-bold uppercase tracking-widest text-[#b83752]">
-                    HOME ↔ CAMPUS
-                  </p>
-                  <p className="mt-2 font-display text-2xl font-extrabold">VNS ⇄ DDN</p>
-                  <p className="mt-1 text-xs text-[#4f5670]">Varanasi · Dehradun</p>
+            <div className="w-[52%] max-w-lg space-y-5">
+              <div>
+                <h2 className="text-4xl font-medium tracking-[-0.025em] text-[#eef0f5]">
+                  Outside of coursework
+                </h2>
+                <p className="mt-2 text-sm text-[#a3a9b8]">
+                  Between Dehradun and Varanasi — compact cameras, playlists, cinema, and scale cars.
+                </p>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="ink-card rounded-xl p-5">
+                  <p className="font-mono text-xs text-[#7a8296]">Home and campus</p>
+                  <p className="mt-2 text-2xl font-medium tabular-nums text-[#eef0f5]">VNS ⇄ DDN</p>
+                  <p className="mt-1 text-xs text-[#7a8296]">Varanasi · Dehradun</p>
                 </div>
 
-                <div className="rounded-2xl border border-white/15 bg-[#141938] p-4">
+                <div className="ink-card rounded-xl p-5">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-[9px] uppercase tracking-widest text-[#1ea68f]">
-                      ON REPEAT
-                    </span>
-                    <Disc3 className="h-5 w-5 animate-spin text-[#1ea68f]" style={{ animationDuration: '9s' }} />
+                    <span className="font-mono text-xs text-[#7a8296]">On repeat</span>
+                    <Disc3 className="h-4 w-4 text-[#7a8296]" strokeWidth={1.5} />
                   </div>
-                  <p className="mt-2 text-xs leading-relaxed text-[#dde2f2]">
+                  <p className="mt-2 text-sm leading-relaxed text-[#a3a9b8]">
                     {off.music.slice(0, 4).join(' · ')}
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-white/15 bg-[#f7e58b] p-4 text-[#1d2238]">
-                  <p className="font-mono text-[9px] font-bold uppercase tracking-widest opacity-65">
-                    CINEMA &amp; GAMES
-                  </p>
-                  <p className="mt-1 font-hand text-[22px] leading-tight">
+                <div className="ink-card rounded-xl p-5">
+                  <p className="font-mono text-xs text-[#7a8296]">Cinema and games</p>
+                  <p className="mt-2 text-sm leading-relaxed text-[#a3a9b8]">
                     {off.cinema.slice(0, 3).join(' · ')}
                   </p>
                 </div>
 
-                <div className="flex flex-col justify-between rounded-2xl border border-white/15 bg-[#141938] p-4">
-                  <p className="font-mono text-[9px] uppercase tracking-widest text-[#ffc93c]">
-                    CAMERAS &amp; SCALE
-                  </p>
-                  <p className="mt-1 text-xs text-[#cfd4e6]">
+                <div className="ink-card rounded-xl p-5">
+                  <p className="font-mono text-xs text-[#7a8296]">Cameras and scale</p>
+                  <p className="mt-2 text-sm leading-relaxed text-[#a3a9b8]">
                     Sony DSC-WX150 &amp; W110 · Hot Wheels · RC drift · CB350RS
                   </p>
                 </div>
               </div>
-
-              <div className="flex items-center gap-3 pt-2">
-                <img
-                  src="/images/mascot.png"
-                  alt="Ayushmaan pixel mascot"
-                  className="pixelated h-16 w-auto"
-                />
-                <p className="font-hand text-[24px] text-[#ffc93c]">
-                  Drag the WX150 around — or hit Shutter to snap a real photo!
-                </p>
-              </div>
             </div>
           </section>
 
-          {/* ================================================================ */}
-          {/* PANEL 06 — Contact Finale                                        */}
-          {/* ================================================================ */}
+          {/* PANEL 06 — Contact */}
           <section
             ref={(el) => { panelRefs.current[6] = el }}
             className="flex h-full w-[72vw] shrink-0 flex-col justify-center px-16 py-24"
           >
-            <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#ffc93c]">
-              06 · Contact
-            </p>
-            <h2 className="mt-3 font-display text-6xl font-bold leading-[1.02] tracking-[-0.035em] text-[#f7f3e8]">
-              Let’s build something <span className="hl-yellow-pill">real.</span>
+            <p className="font-mono text-xs tabular-nums text-[#7a8296]">06 · Contact</p>
+            <h2 className="mt-3 text-5xl font-medium leading-[1.05] tracking-[-0.03em] text-[#eef0f5] xl:text-6xl">
+              Get in touch
             </h2>
-            <p className="mt-4 max-w-md text-sm text-[#b8bfd6]">
-              Reach out on any link below, or press{' '}
-              <kbd className="rounded border border-white/20 px-1.5 py-0.5 font-mono text-[10px] text-[#ffc93c]">G</kbd>{' '}
-              <kbd className="rounded border border-white/20 px-1.5 py-0.5 font-mono text-[10px] text-[#ffc93c]">I</kbd>{' '}
-              <kbd className="rounded border border-white/20 px-1.5 py-0.5 font-mono text-[10px] text-[#ffc93c]">L</kbd>{' '}
-              <kbd className="rounded border border-white/20 px-1.5 py-0.5 font-mono text-[10px] text-[#ffc93c]">S</kbd>{' '}
-              <kbd className="rounded border border-white/20 px-1.5 py-0.5 font-mono text-[10px] text-[#ffc93c]">E</kbd>{' '}
-              <kbd className="rounded border border-white/20 px-1.5 py-0.5 font-mono text-[10px] text-[#ffc93c]">R</kbd>.
+            <p className="mt-4 max-w-md text-sm text-[#a3a9b8]">
+              Reach out directly on any link below, or press a shortcut key.
             </p>
 
             <div className="mt-8 grid max-w-2xl grid-cols-2 gap-4">
               <button
                 type="button"
                 onClick={copyEmail}
-                className="flex cursor-pointer items-center justify-between rounded-2xl bg-[#d93f5d] p-5 text-left text-white shadow-xl transition hover:brightness-105"
+                className="ink-card flex cursor-pointer items-center justify-between rounded-xl p-5 text-left transition-colors duration-150 hover:border-[#eef0f5]/20 hover:bg-[#1a1e28]"
               >
-                <div>
-                  <p className="font-display text-lg font-bold">{copied ? 'Email copied!' : 'Email'}</p>
-                  <p className="text-xs opacity-90">{PORTFOLIO.brand.email}</p>
+                <div className="flex items-center gap-3.5 min-w-0">
+                  {copied
+                    ? <Check className="h-4 w-4 shrink-0 text-[#4cc38a]" strokeWidth={1.5} />
+                    : <Copy className="h-4 w-4 shrink-0 text-[#7a8296]" strokeWidth={1.5} />}
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-[#eef0f5]">{copied ? 'Email copied' : 'Email'}</p>
+                    <p className="truncate text-xs text-[#7a8296]">{PORTFOLIO.brand.email}</p>
+                  </div>
                 </div>
-                {copied ? <Check className="h-5 w-5" /> : <Copy className="h-5 w-5" />}
+                <span className="keycap shrink-0">E</span>
               </button>
 
               <a
                 href="https://github.com/AyushmaanSingh-git"
                 target="_blank" rel="noreferrer"
-                className="flex items-center justify-between rounded-2xl bg-[#5549d6] p-5 text-white shadow-xl transition hover:brightness-105"
+                className="ink-card flex items-center justify-between rounded-xl p-5 transition-colors duration-150 hover:border-[#eef0f5]/20 hover:bg-[#1a1e28]"
               >
-                <div>
-                  <p className="font-display text-lg font-bold">GitHub</p>
-                  <p className="text-xs opacity-90">@AyushmaanSingh-git</p>
+                <div className="flex items-center gap-3.5">
+                  <Code2 className="h-4 w-4 shrink-0 text-[#7a8296]" strokeWidth={1.5} />
+                  <div>
+                    <p className="text-sm font-medium text-[#eef0f5]">GitHub</p>
+                    <p className="text-xs text-[#7a8296]">AyushmaanSingh-git</p>
+                  </div>
                 </div>
-                <Code2 className="h-5 w-5" />
+                <span className="keycap shrink-0">G</span>
               </a>
 
               <a
                 href="https://www.linkedin.com/in/ayushmaan-singh-73b710301"
                 target="_blank" rel="noreferrer"
-                className="flex items-center justify-between rounded-2xl bg-[#1c9e6c] p-5 text-white shadow-xl transition hover:brightness-105"
+                className="ink-card flex items-center justify-between rounded-xl p-5 transition-colors duration-150 hover:border-[#eef0f5]/20 hover:bg-[#1a1e28]"
               >
-                <div>
-                  <p className="font-display text-lg font-bold">LinkedIn</p>
-                  <p className="text-xs opacity-90">in/ayushmaan-singh</p>
+                <div className="flex items-center gap-3.5">
+                  <Briefcase className="h-4 w-4 shrink-0 text-[#7a8296]" strokeWidth={1.5} />
+                  <div>
+                    <p className="text-sm font-medium text-[#eef0f5]">LinkedIn</p>
+                    <p className="text-xs text-[#7a8296]">in/ayushmaan-singh</p>
+                  </div>
                 </div>
-                <Briefcase className="h-5 w-5" />
+                <span className="keycap shrink-0">L</span>
               </a>
 
               <a
                 href="https://www.instagram.com/teen.spiritphase/"
                 target="_blank" rel="noreferrer"
-                className="flex items-center justify-between rounded-2xl bg-[#ffc93c] p-5 text-[#0d1026] shadow-xl transition hover:brightness-105"
+                className="ink-card flex items-center justify-between rounded-xl p-5 transition-colors duration-150 hover:border-[#eef0f5]/20 hover:bg-[#1a1e28]"
               >
-                <div>
-                  <p className="font-display text-lg font-bold">Instagram</p>
-                  <p className="text-xs opacity-85">@teen.spiritphase</p>
+                <div className="flex items-center gap-3.5">
+                  <Camera className="h-4 w-4 shrink-0 text-[#7a8296]" strokeWidth={1.5} />
+                  <div>
+                    <p className="text-sm font-medium text-[#eef0f5]">Instagram</p>
+                    <p className="text-xs text-[#7a8296]">@teen.spiritphase</p>
+                  </div>
                 </div>
-                <Camera className="h-5 w-5" />
+                <span className="keycap shrink-0">I</span>
               </a>
             </div>
 
-            <div className="mt-10 flex items-center gap-6 font-mono text-[11px] text-[#9aa3c2]">
+            <div className="mt-10 flex items-center gap-6 text-sm text-[#a3a9b8]">
               <button
                 type="button"
                 onClick={() => jumpToChapter(0)}
-                className="cursor-pointer border-b border-white/25 pb-0.5 text-[#f7f3e8] hover:border-[#ffc93c] hover:text-[#ffc93c]"
+                className="cursor-pointer transition-colors hover:text-[#eef0f5]"
               >
-                ← Back to start
+                Back to start
               </button>
               <a
                 href={`mailto:${PORTFOLIO.brand.email}`}
-                className="inline-flex items-center gap-1 hover:text-[#ffc93c]"
+                className="inline-flex items-center gap-2 transition-colors hover:text-[#eef0f5]"
               >
-                <Mail className="h-3.5 w-3.5" /> Mail directly
+                <Mail className="h-4 w-4 text-[#7a8296]" strokeWidth={1.5} />
+                <span>Mail directly</span>
               </a>
             </div>
           </section>
         </motion.div>
 
-        {/* Global Bottom Mini-Car Scrubber Rail */}
-        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-8 pb-4 pt-2">
+        {/* Bottom hairline mini-car scrubber (single amber fill) */}
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 bg-gradient-to-t from-[#0b0d14] via-[#0b0d14]/88 to-transparent px-8 pb-4 pt-4">
           <div className="relative mx-auto flex max-w-6xl items-center">
-            <div className="relative h-[2px] w-full bg-white/15">
+            <div className="relative h-px w-full bg-[#eef0f5]/12">
               <motion.div
                 style={{ width: scrubberFill }}
-                className="h-full bg-gradient-to-r from-[#3165ad] via-[#ffc93c] to-[#e04f6e]"
+                className="h-full bg-[#e8b84b]"
               />
               <motion.div
                 style={{ left: scrubberLeft }}
-                className="pointer-events-none absolute -top-[21px] w-[58px] -translate-x-1/2"
+                className="pointer-events-none absolute -top-5 w-14 -translate-x-1/2"
               >
                 <JdmCarRig
                   moving={carMoving}
@@ -931,31 +884,31 @@ export function HorizontalReel({
               </motion.div>
             </div>
           </div>
-          <div className="mx-auto mt-2.5 flex max-w-6xl items-center justify-between">
-            <div className="pointer-events-auto flex items-center gap-3">
+          <div className="mx-auto mt-3 flex max-w-6xl items-center justify-between">
+            <div className="pointer-events-auto flex items-center gap-5">
               {CHAPTERS.map((ch, idx) => (
                 <button
                   key={ch.id}
                   type="button"
                   onClick={() => jumpToChapter(idx)}
-                  className={`cursor-pointer font-mono text-[10px] uppercase tracking-widest transition ${
+                  className={`cursor-pointer font-mono text-xs tabular-nums transition-colors duration-150 ${
                     activeChapter === idx
-                      ? 'font-bold text-[#ffc93c]'
-                      : 'text-[#8e97b6] hover:text-white'
+                      ? 'text-[#e8b84b]'
+                      : 'text-[#7a8296] hover:text-[#eef0f5]'
                   }`}
                 >
                   {ch.id} {ch.label}
                 </button>
               ))}
             </div>
-            <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#9aa3c2]">
+            <span className="font-mono text-xs tabular-nums text-[#7a8296]">
               {activeChapter === 3
                 ? `${currentGear.year} · scroll to shift`
                 : activeChapter === 4
-                  ? 'scroll to pop the hood'
+                  ? 'Scroll to open hood'
                   : activeChapter === CHAPTERS.length - 1
-                    ? 'end of reel'
-                    : 'keep scrolling →'}
+                    ? 'End of reel'
+                    : 'Scroll to move right'}
             </span>
           </div>
         </div>

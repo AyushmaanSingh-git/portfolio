@@ -94,7 +94,7 @@ function createValveCoverTexture(): THREE.CanvasTexture {
  */
 export function SupraHoodScene({
   progress,
-  accentColor = '#ffc93c',
+  accentColor = '#e8b84b',
   compact = false,
 }: SupraHoodSceneProps) {
   const mountRef = useRef<HTMLDivElement | null>(null)
@@ -546,8 +546,8 @@ export function SupraHoodScene({
 
   if (webglFailed) {
     return (
-      <div className="flex h-[220px] w-full items-center justify-center rounded-3xl border border-white/15 bg-[#121633]/80 font-mono text-xs text-[#ffc93c]">
-        Supra MKIV · 2JZ-GTE Bay (WebGL unavailable)
+      <div className="ink-card flex h-[220px] w-full items-center justify-center rounded-2xl font-mono text-xs text-[#e8b84b]">
+        Supra MKIV · 2JZ-GTE bay (WebGL unavailable)
       </div>
     )
   }

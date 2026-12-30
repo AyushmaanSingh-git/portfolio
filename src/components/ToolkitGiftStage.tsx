@@ -29,19 +29,18 @@ function PopOutEnginePart({
   const row = Math.floor(idx / cols)
   const centerCol = (cols - 1) / 2
 
-  // Launch begins right as the Supra MKIV hood unlatches & swings open (progress ~0.18 -> 0.90)
   const start = 0.16 + (idx / total) * 0.5
   const mid = Math.min(0.92, start + 0.12)
   const end = Math.min(0.98, start + 0.24)
 
-  const originX = (centerCol - col) * (compact ? 66 : 118)
-  const originY = compact ? 185 - row * 68 : 225 - row * 82
-  const midTilt = (idx % 2 === 0 ? -1 : 1) * 18
+  const originX = (centerCol - col) * (compact ? 64 : 116)
+  const originY = compact ? 184 - row * 68 : 224 - row * 80
+  const midTilt = (idx % 2 === 0 ? -1 : 1) * 14
 
-  const x = useTransform(progress, [start, mid, end], [originX, originX * 0.38, 0])
-  const y = useTransform(progress, [start, mid, end], [originY, originY * 0.2 - 22, 0])
+  const x = useTransform(progress, [start, mid, end], [originX, originX * 0.36, 0])
+  const y = useTransform(progress, [start, mid, end], [originY, originY * 0.18 - 20, 0])
   const rotate = useTransform(progress, [start, mid, end], [midTilt * 0.6, midTilt, 0])
-  const scale = useTransform(progress, [start, mid, end], [0.28, 1.07, 1])
+  const scale = useTransform(progress, [start, mid, end], [0.35, 1.02, 1])
   const opacity = useTransform(progress, [start, Math.min(0.99, start + 0.05)], [0, 1])
 
   return (
@@ -49,31 +48,27 @@ function PopOutEnginePart({
       type="button"
       onClick={onSelect}
       style={{ x, y, rotate, scale, opacity }}
-      className={`group flex cursor-pointer flex-col items-center justify-center rounded-2xl border px-2.5 py-3 text-center shadow-[0_14px_30px_rgba(0,0,0,0.52)] backdrop-blur-sm transition-colors ${
-        compact ? 'py-2.5' : 'px-3 py-3.5'
+      className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border text-center transition-colors duration-150 ${
+        compact ? 'px-2 py-2.5' : 'px-3 py-3'
       } ${
         isSelected
-          ? 'border-[#ffc93c] bg-[#1a224d]/95'
-          : 'border-white/18 bg-[#121736]/90 hover:border-[#f7f3e8]/65'
+          ? 'border-[#e8b84b]/60 bg-[#1a1e28]'
+          : 'border-[#eef0f5]/8 bg-[#11141c] hover:border-[#eef0f5]/18 hover:bg-[#1a1e28]'
       }`}
     >
       <span
-        className={`flex items-center justify-center rounded-xl border border-white/15 font-mono font-black shadow-inner ${
-          compact ? 'h-8 w-8 text-[11px]' : 'h-10 w-10 text-xs'
-        }`}
-        style={{ backgroundColor: tool.bg, color: tool.color }}
+        className={`flex items-center justify-center rounded-lg border border-[#eef0f5]/10 bg-[#1a1e28] font-mono font-medium ${
+          compact ? 'h-8 w-8 text-xs' : 'h-9 w-9 text-xs'
+        } ${isSelected ? 'text-[#e8b84b]' : 'text-[#a3a9b8]'}`}
       >
         {tool.abbr}
       </span>
-      <span className={`mt-1.5 font-bold text-[#f7f3e8] ${compact ? 'text-[10.5px]' : 'text-xs'}`}>
-        {tool.name}
-      </span>
+      <span className="mt-2 text-xs font-medium text-[#eef0f5]">{tool.name}</span>
     </motion.button>
   )
 }
 
 interface ToolkitGiftStageProps {
-  /** Scroll-driven 0..1 MotionValue controlling Supra MKIV hood lift, camera push & 12-part launch */
   progress: MotionValue<number>
   compact?: boolean
 }
@@ -87,37 +82,31 @@ export function ToolkitGiftStage({ progress, compact = false }: ToolkitGiftStage
   })
 
   const cols = compact ? 3 : 6
-
-  // Upward golden-amber beam cone glowing straight out of the 2JZ-GTE bay as hood swings open
-  const beamOpacity = useTransform(progress, [0.08, 0.28, 0.94, 1], [0, 0.78, 0.62, 0.52])
+  const beamOpacity = useTransform(progress, [0.08, 0.28, 0.94, 1], [0, 0.42, 0.34, 0.28])
   const beamScaleY = useTransform(progress, [0.08, 0.28], [0.15, 1])
-
-  // "scroll to pop the hood" hint fades once hood opens
   const hintOpacity = useTransform(progress, [0, 0.14], [1, 0])
 
   return (
     <div className="mx-auto w-full max-w-5xl text-center">
-      <div className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.24em] text-[#ff8aa3]">
-        <Wrench className="h-3.5 w-3.5 text-[#ffc93c]" />
-        <span>04 · UNDER THE HOOD · JZA80 2JZ-GTE</span>
+      <div className="inline-flex items-center gap-2 font-mono text-xs tabular-nums text-[#7a8296]">
+        <Wrench className="h-4 w-4 text-[#7a8296]" strokeWidth={1.5} />
+        <span>04 · Toolkit · Supra MKIV 2JZ-GTE</span>
       </div>
       <h2
-        className={`mt-1.5 font-display font-bold leading-[1.05] tracking-[-0.03em] text-[#f7f3e8] ${
-          compact ? 'text-[clamp(1.75rem,5.5vw,2.5rem)]' : 'text-[2.6rem] xl:text-5xl'
+        className={`mt-2 font-medium leading-[1.08] tracking-[-0.025em] text-[#eef0f5] ${
+          compact ? 'text-[clamp(1.75rem,5vw,2.25rem)]' : 'text-4xl xl:text-5xl'
         }`}
       >
-        Pop the hood, <span className="hl-yellow">see what runs it.</span>
+        Tools under the hood
       </h2>
-      <p className="mt-1.5 text-xs text-[#b8bfd6] sm:text-sm">
-        {PORTFOLIO.toolkit.length} real languages &amp; tools from GitHub (AyushmaanSingh-git) — scroll to open the Supra MKIV bay.
+      <p className="mt-2 text-sm text-[#a3a9b8]">
+        {PORTFOLIO.toolkit.length} languages and tools from GitHub (AyushmaanSingh-git). Scroll to open the bay
       </p>
 
-      {/* Toolkit Grid floating directly above the glowing 2JZ engine bay */}
+      {/* 12-tile toolkit grid rising from the 2JZ engine bay */}
       <div
         className={`relative z-30 mx-auto grid ${
-          compact
-            ? 'mt-4 max-w-md grid-cols-3 gap-2'
-            : 'mt-5 max-w-4xl grid-cols-6 gap-3'
+          compact ? 'mt-5 max-w-md grid-cols-3 gap-2' : 'mt-6 max-w-4xl grid-cols-6 gap-3'
         }`}
       >
         {PORTFOLIO.toolkit.map((tool, idx) => (
@@ -135,39 +124,36 @@ export function ToolkitGiftStage({ progress, compact = false }: ToolkitGiftStage
         ))}
       </div>
 
-      {/* Selected tool caption */}
-      <p className="relative z-30 mt-2.5 min-h-[20px] font-mono text-[11px] text-[#ffc93c]">
-        {selected ? `${selected.name} — ${selected.note}` : 'Click any tool to inspect · scroll back up to shut the hood'}
+      <p className="relative z-30 mt-3 min-h-[20px] font-mono text-xs text-[#a3a9b8]">
+        {selected ? `${selected.name} — ${selected.note}` : 'Select a tool to inspect'}
       </p>
 
-      {/* Cinematic Close-Up 3D Toyota Supra MKIV (JZA80) Hood Opening Stage */}
+      {/* Rich 3D moment: Toyota Supra MKIV (JZA80) hood opening */}
       <div className="relative mx-auto mt-1 max-w-3xl">
-        {/* Prompt badge above closed hood */}
         <motion.span
           style={{ opacity: hintOpacity }}
-          className="pointer-events-none absolute left-1/2 top-2 z-30 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#ffc93c]/40 bg-[#0d1026]/80 px-4 py-1 font-hand text-[20px] text-[#ffc93c] backdrop-blur-sm"
+          className="pointer-events-none absolute left-1/2 top-2 z-30 -translate-x-1/2 whitespace-nowrap rounded-md border border-[#eef0f5]/12 bg-[#11141c]/90 px-3 py-1 font-mono text-xs text-[#a3a9b8]"
         >
-          scroll to pop the hood
+          Scroll to open hood
         </motion.span>
 
-        {/* Upward engine-bay light cone projecting behind the emerging tool tiles */}
         <motion.div
           style={{
             opacity: beamOpacity,
             scaleY: beamScaleY,
             transformOrigin: 'bottom center',
             background:
-              'linear-gradient(to top, rgba(255,201,60,0.34) 0%, rgba(201,27,42,0.12) 48%, rgba(255,201,60,0) 100%)',
+              'linear-gradient(to top, rgba(232,184,75,0.28) 0%, rgba(232,184,75,0.06) 55%, rgba(232,184,75,0) 100%)',
             clipPath: 'polygon(26% 100%, 74% 100%, 100% 0%, 0% 0%)',
           }}
-          className="pointer-events-none absolute bottom-[44%] left-1/2 z-10 h-[250px] w-[420px] -translate-x-1/2 sm:w-[680px]"
+          className="pointer-events-none absolute bottom-[44%] left-1/2 z-10 h-[240px] w-[420px] -translate-x-1/2 sm:w-[680px]"
           aria-hidden="true"
         />
 
         <div className="relative z-20">
           <SupraHoodScene
             progress={numericProgress}
-            accentColor={selected?.color ?? '#ffc93c'}
+            accentColor={selected ? '#e8b84b' : '#e8b84b'}
             compact={compact}
           />
         </div>

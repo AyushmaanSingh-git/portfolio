@@ -11,7 +11,7 @@ import {
   Upload,
   CheckCircle2,
   AlertCircle,
-  Sparkles,
+  SlidersHorizontal,
 } from 'lucide-react'
 import { PORTFOLIO, PHOTO_WEBHOOK_URL } from '../data/portfolio'
 
@@ -240,10 +240,10 @@ export function CameraCaptureModal({ open, onClose }: CameraCaptureModalProps) {
       const res = await fetch(PHOTO_WEBHOOK_URL, { method: 'POST', body: fd })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       setSendState('sent')
-      setSendMessage('Photo delivered to Ayushmaan!')
+      setSendMessage('Photo delivered')
     } catch {
       setSendState('error')
-      setSendMessage('Upload failed — download or email the photo instead.')
+      setSendMessage('Upload failed — save or email the photo instead')
     }
   }
 
@@ -260,34 +260,31 @@ export function CameraCaptureModal({ open, onClose }: CameraCaptureModalProps) {
           onClick={onClose}
         >
           <motion.div
-            initial={{ scale: 0.94, y: 18, opacity: 0 }}
+            initial={{ scale: 0.97, y: 12, opacity: 0 }}
             animate={{ scale: 1, y: 0, opacity: 1 }}
-            exit={{ scale: 0.95, y: 14, opacity: 0 }}
-            transition={{ type: 'spring', stiffness: 280, damping: 26 }}
+            exit={{ scale: 0.97, y: 10, opacity: 0 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-xl overflow-hidden rounded-[2rem] border-2 border-[#f7f3e8]/30 bg-[#12162f] shadow-[0_30px_90px_rgba(0,0,0,0.8)]"
+            className="relative w-full max-w-xl overflow-hidden rounded-2xl border border-[#eef0f5]/12 bg-[#11141c] shadow-[0_24px_64px_rgba(0,0,0,0.65)]"
           >
             {/* Camera Top Bar */}
-            <div className="flex items-center justify-between border-b border-white/12 bg-[#0d1026] px-5 py-3.5">
-              <div className="flex items-center gap-2.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#e04f6e] shadow-[0_0_8px_#e04f6e]" />
-                <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#f7f3e8]">
-                  SONY DSC-WX150 · SHUTTER
-                </p>
-              </div>
+            <div className="flex items-center justify-between border-b border-[#eef0f5]/8 bg-[#0b0d14] px-5 py-3.5">
+              <p className="font-mono text-xs font-medium text-[#eef0f5]">
+                Sony DSC-WX150 · Shutter
+              </p>
               <button
                 type="button"
                 onClick={onClose}
-                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/15 text-[#b8bfd6] transition hover:border-white hover:text-white"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#eef0f5]/12 text-[#a3a9b8] transition-colors hover:border-[#eef0f5]/24 hover:text-[#eef0f5]"
                 aria-label="Close camera"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4" strokeWidth={1.5} />
               </button>
             </div>
 
             {/* LCD Viewfinder Frame */}
             <div className="p-4 sm:p-5">
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border-2 border-[#394163] bg-black">
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-[#eef0f5]/12 bg-black">
                 {/* Live Video */}
                 <video
                   ref={videoRef}
@@ -309,31 +306,31 @@ export function CameraCaptureModal({ open, onClose }: CameraCaptureModalProps) {
 
                 {/* Starting / Denied States */}
                 {(status === 'starting' || status === 'idle') && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center text-[#cfd4e6]">
-                    <Camera className="h-8 w-8 animate-pulse text-[#ffc93c]" />
-                    <p className="font-mono text-xs">Powering up WX150 sensor…</p>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center text-[#a3a9b8]">
+                    <Camera className="h-7 w-7 text-[#e8b84b]" strokeWidth={1.5} />
+                    <p className="font-mono text-xs">Starting camera</p>
                   </div>
                 )}
 
                 {status === 'denied' && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
-                    <AlertCircle className="h-8 w-8 text-[#ffc93c]" />
-                    <p className="max-w-xs text-xs leading-relaxed text-[#cfd4e6]">{errorMsg}</p>
+                    <AlertCircle className="h-7 w-7 text-[#e8b84b]" strokeWidth={1.5} />
+                    <p className="max-w-xs text-xs leading-relaxed text-[#a3a9b8]">{errorMsg}</p>
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#ffc93c] px-4 py-2 font-mono text-xs font-extrabold text-[#0d1026]"
+                      className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg bg-[#e8b84b] px-4 text-xs font-medium text-[#0b0d14]"
                     >
-                      <Upload className="h-3.5 w-3.5" />
-                      Open Device Camera / Upload
+                      <Upload className="h-4 w-4" strokeWidth={1.5} />
+                      Open device camera
                     </button>
                   </div>
                 )}
 
                 {/* Authentic Sony Cyber-shot LCD HUD */}
-                <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between bg-black/45 px-3 py-1.5 font-mono text-[10px] font-bold">
+                <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between bg-black/45 px-3 py-1.5 font-mono text-[10px] font-medium tabular-nums">
                   <div className="flex items-center gap-2.5">
-                    <span className="text-[#ffc93c]">iSCN</span>
+                    <span className="text-[#e8b84b]">iSCN</span>
                     <span className="text-white">18M 4:3</span>
                     {retroFilter && <span className="text-[#ff9c42]">CCD</span>}
                   </div>
@@ -357,9 +354,9 @@ export function CameraCaptureModal({ open, onClose }: CameraCaptureModalProps) {
                   </div>
                 )}
 
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between bg-black/45 px-3 py-1.5 font-mono text-[10px] text-[#f7f3e8]">
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between bg-black/45 px-3 py-1.5 font-mono text-[10px] tabular-nums text-[#eef0f5]">
                   <span>1/125 · F3.3 · ISO 400</span>
-                  <span className="text-[#ffc93c]">DSC_WX150.JPG</span>
+                  <span className="text-[#e8b84b]">DSC_WX150.JPG</span>
                 </div>
 
                 {/* Xenon Shutter Flash */}
@@ -381,33 +378,33 @@ export function CameraCaptureModal({ open, onClose }: CameraCaptureModalProps) {
                   <button
                     type="button"
                     onClick={() => setRetroFilter((v) => !v)}
-                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-[11px] font-bold transition ${
+                    className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border px-3 text-xs font-medium transition-colors ${
                       retroFilter
-                        ? 'border-[#ffc93c] bg-[#ffc93c]/15 text-[#ffc93c]'
-                        : 'border-white/20 text-[#9aa3c2] hover:text-white'
+                        ? 'border-[#e8b84b]/50 bg-[#1a1e28] text-[#e8b84b]'
+                        : 'border-[#eef0f5]/12 bg-[#11141c] text-[#a3a9b8] hover:text-[#eef0f5]'
                     }`}
                   >
-                    <Sparkles className="h-3.5 w-3.5" />
-                    <span>{retroFilter ? 'CCD Warmth: ON' : 'CCD Warmth: OFF'}</span>
+                    <SlidersHorizontal className="h-4 w-4" strokeWidth={1.5} />
+                    <span>{retroFilter ? 'CCD warmth on' : 'CCD warmth off'}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={handleShutter}
                     disabled={status !== 'live'}
-                    className="group flex h-14 w-14 cursor-pointer items-center justify-center rounded-full border-[3px] border-[#f7f3e8] bg-[#e04f6e] shadow-[0_0_24px_rgba(224,79,110,0.45)] transition hover:scale-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border-2 border-[#eef0f5] bg-[#e8b84b] transition-opacity duration-150 hover:opacity-90 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40"
                     aria-label="Capture photo"
                     title="Press shutter"
                   >
-                    <span className="h-9 w-9 rounded-full border-2 border-white/75 bg-white/20 transition group-active:bg-white/60" />
+                    <span className="h-8 w-8 rounded-full border border-[#0b0d14]/40 bg-[#0b0d14]/15" />
                   </button>
 
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/20 px-3 py-1.5 font-mono text-[11px] text-[#cfd4e6] transition hover:border-white hover:text-white"
+                    className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-[#eef0f5]/12 bg-[#1a1e28] px-3 text-xs font-medium text-[#eef0f5] transition-colors hover:border-[#eef0f5]/24"
                   >
-                    <Upload className="h-3.5 w-3.5" />
+                    <Upload className="h-4 w-4 text-[#a3a9b8]" strokeWidth={1.5} />
                     <span>Upload</span>
                   </button>
                 </div>
@@ -418,33 +415,33 @@ export function CameraCaptureModal({ open, onClose }: CameraCaptureModalProps) {
                     value={senderNote}
                     onChange={(e) => setSenderNote(e.target.value)}
                     placeholder="Add a quick note (optional)…"
-                    className="w-full rounded-xl border border-white/15 bg-[#0d1026] px-3.5 py-2 text-xs text-[#f7f3e8] placeholder-[#7d86a8] focus:border-[#ffc93c] focus:outline-none"
+                    className="w-full rounded-lg border border-[#eef0f5]/12 bg-[#0b0d14] px-3.5 py-2 text-xs text-[#eef0f5] placeholder-[#7a8296] focus:border-[#e8b84b] focus:outline-none"
                   />
 
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={startCamera}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/20 px-3.5 py-2 font-mono text-[11px] font-bold text-[#e6eaf5] hover:border-white"
+                      className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-[#eef0f5]/12 bg-[#1a1e28] px-3.5 text-xs font-medium text-[#eef0f5] transition-colors hover:border-[#eef0f5]/24"
                     >
-                      <RotateCcw className="h-3.5 w-3.5" /> Retake
+                      <RotateCcw className="h-4 w-4 text-[#a3a9b8]" strokeWidth={1.5} /> Retake
                     </button>
 
                     <button
                       type="button"
                       onClick={handleDownload}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/20 px-3.5 py-2 font-mono text-[11px] font-bold text-[#e6eaf5] hover:border-[#ffc93c] hover:text-[#ffc93c]"
+                      className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-[#eef0f5]/12 bg-[#1a1e28] px-3.5 text-xs font-medium text-[#eef0f5] transition-colors hover:border-[#eef0f5]/24"
                     >
-                      <Download className="h-3.5 w-3.5" /> Save JPG
+                      <Download className="h-4 w-4 text-[#a3a9b8]" strokeWidth={1.5} /> Save JPG
                     </button>
 
                     {canWebShare && (
                       <button
                         type="button"
                         onClick={handleNativeShare}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#1c9e6c] px-3.5 py-2 font-mono text-[11px] font-bold text-white hover:brightness-110"
+                        className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-[#eef0f5]/12 bg-[#1a1e28] px-3.5 text-xs font-medium text-[#eef0f5] transition-colors hover:border-[#eef0f5]/24"
                       >
-                        <Share2 className="h-3.5 w-3.5" /> Share
+                        <Share2 className="h-4 w-4 text-[#a3a9b8]" strokeWidth={1.5} /> Share
                       </button>
                     )}
 
@@ -453,17 +450,17 @@ export function CameraCaptureModal({ open, onClose }: CameraCaptureModalProps) {
                         type="button"
                         onClick={handleSendToWebhook}
                         disabled={sendState === 'sending' || sendState === 'sent'}
-                        className="ml-auto inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#ffc93c] px-4 py-2 font-mono text-[11px] font-extrabold text-[#0d1026] disabled:opacity-60"
+                        className="ml-auto inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg bg-[#e8b84b] px-4 text-xs font-medium text-[#0b0d14] disabled:opacity-60"
                       >
-                        {sendState === 'sent' ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Send className="h-3.5 w-3.5" />}
-                        {sendState === 'sending' ? 'Sending…' : sendState === 'sent' ? 'Sent!' : 'Send to Ayushmaan'}
+                        {sendState === 'sent' ? <CheckCircle2 className="h-4 w-4" strokeWidth={1.5} /> : <Send className="h-4 w-4" strokeWidth={1.5} />}
+                        {sendState === 'sending' ? 'Sending' : sendState === 'sent' ? 'Sent' : 'Send to Ayushmaan'}
                       </button>
                     ) : (
                       <a
-                        href={`mailto:${PORTFOLIO.brand.email}?subject=${encodeURIComponent('WX150 Photo from your portfolio')}&body=${encodeURIComponent(`${senderNote ? senderNote + '\n\n' : ''}(Attach the downloaded ${filename} photo before sending!)`)}`}
-                        className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-[#ffc93c] px-4 py-2 font-mono text-[11px] font-extrabold text-[#0d1026] hover:brightness-105"
+                        href={`mailto:${PORTFOLIO.brand.email}?subject=${encodeURIComponent('WX150 photo from portfolio')}&body=${encodeURIComponent(`${senderNote ? senderNote + '\n\n' : ''}(Attach ${filename} before sending.)`)}`}
+                        className="ml-auto inline-flex h-9 items-center gap-2 rounded-lg bg-[#e8b84b] px-4 text-xs font-medium text-[#0b0d14] transition-opacity hover:opacity-90"
                       >
-                        <Mail className="h-3.5 w-3.5" /> Email Ayushmaan
+                        <Mail className="h-4 w-4" strokeWidth={1.5} /> Email photo
                       </a>
                     )}
                   </div>
@@ -474,10 +471,10 @@ export function CameraCaptureModal({ open, onClose }: CameraCaptureModalProps) {
                       {sendMessage}
                     </p>
                   ) : !PHOTO_WEBHOOK_URL ? (
-                    <p className="font-mono text-[10px] leading-relaxed text-[#9aa3c2]">
-                      Static site mode: save/share your snap and attach it via email — automatic 1-click inbox delivery unlocks once you set{' '}
-                      <code className="rounded bg-white/10 px-1 py-0.5 text-[#ffc93c]">PHOTO_WEBHOOK_URL</code> in{' '}
-                      <code className="rounded bg-white/10 px-1 py-0.5 text-[#cfd4e6]">src/data/portfolio.ts</code>.
+                    <p className="font-mono text-xs leading-relaxed text-[#7a8296]">
+                      Static site mode: save or share your photo and attach it via email. For direct delivery, set{' '}
+                      <code className="rounded bg-white/10 px-1 py-0.5 text-[#e8b84b]">PHOTO_WEBHOOK_URL</code> in{' '}
+                      <code className="rounded bg-white/10 px-1 py-0.5 text-[#a3a9b8]">src/data/portfolio.ts</code>.
                     </p>
                   ) : null}
                 </div>
