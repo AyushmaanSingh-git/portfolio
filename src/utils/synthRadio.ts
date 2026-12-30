@@ -41,14 +41,15 @@ class PortfolioAudioEngine {
   private intervalId: number | null = null
   private step = 0
 
-  private musicOn = false
-  private sfxOn = false
+  private musicOn = true
+  private sfxOn = true
   private sfxExplicitlyMuted = false
   private startAtVerse = true
+  private usingLocalSynth = false
 
   private customAudio: HTMLAudioElement | null = null
   private customObjectUrl: string | null = null
-  private customTrackName = CUSTOM_MUSIC_URL ? 'Six Days' : 'Midnight Synth'
+  private customTrackName = CUSTOM_MUSIC_URL ? 'Six Days' : 'Six Days (Spotify)'
   private duckTimer: number | null = null
   private readonly baseMusicVolume = 0.22
 
@@ -273,6 +274,7 @@ class PortfolioAudioEngine {
 
     const activeTrack = this.customObjectUrl ?? CUSTOM_MUSIC_URL
     if (activeTrack) {
+      this.usingLocalSynth = false
       this.stopSynth()
       this.ensureCustomAudio(activeTrack)
       try {
@@ -281,13 +283,25 @@ class PortfolioAudioEngine {
       } catch {
         this.customAudio = null
         this.customTrackName = 'Midnight Synth'
+        this.usingLocalSynth = true
         this.startSynth()
       }
-    } else {
+    } else if (this.usingLocalSynth) {
       this.startSynth()
     }
     this.emit()
     return true
+  }
+
+  public async useSynthFallback(enabled: boolean) {
+    this.usingLocalSynth = enabled
+    if (enabled) {
+      this.musicOn = true
+      this.startSynth()
+    } else {
+      this.stopSynth()
+    }
+    this.emit()
   }
 
   public setSfxEnabled(enabled: boolean) {
@@ -326,6 +340,7 @@ class PortfolioAudioEngine {
     if (this.customObjectUrl) URL.revokeObjectURL(this.customObjectUrl)
     this.customObjectUrl = URL.createObjectURL(file)
     this.customTrackName = file.name.replace(/\.[^/.]+$/, '').slice(0, 28)
+    this.usingLocalSynth = false
     this.stopSynth()
     this.ensureCustomAudio(this.customObjectUrl)
     this.seekToCue(this.customAudio!)

@@ -208,7 +208,7 @@ export default function App() {
         <AskDrawer open={askOpen} onClose={() => setAskOpen(false)} />
         <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
         <CameraCaptureModal open={cameraOpen} onClose={() => setCameraOpen(false)} />
-        <SpotifyMiniPlayer />
+        <SpotifyMiniPlayer muted={!audio.musicOn} />
       </div>
     </MotionConfig>
   )

@@ -32,19 +32,35 @@ declare global {
   }
 }
 
+interface SpotifyMiniPlayerProps {
+  muted?: boolean
+}
+
 /**
  * Compact dark Spotify embed for "Six Days - Remix" (DJ Shadow, Mos Def).
  * - Loads eagerly on-page with zero pop-ups and zero redirects.
  * - Uses Spotify's official iFrame API to attempt instant playback on ready and
  *   once on the visitor's first interaction (falls back to standard embed if blocked).
- * - Stays mounted at full dimensions off-screen when minimized so audio keeps playing.
+ * - Syncs cleanly with the top-bar Audio mute toggle (`muted`).
+ * - Stays mounted at full dimensions off-screen when minimized so playback persists.
  */
-export function SpotifyMiniPlayer() {
+export function SpotifyMiniPlayer({ muted = false }: SpotifyMiniPlayerProps) {
   const hostRef = useRef<HTMLDivElement | null>(null)
   const controllerRef = useRef<SpotifyController | null>(null)
+  const mutedRef = useRef(muted)
   const firstClickTriedRef = useRef(false)
   const [useFallback, setUseFallback] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
+
+  useEffect(() => {
+    mutedRef.current = muted
+    try {
+      if (muted) controllerRef.current?.pause()
+      else controllerRef.current?.play()
+    } catch {
+      // ignore if controller not ready yet
+    }
+  }, [muted])
 
   useEffect(() => {
     let cancelled = false
@@ -63,11 +79,13 @@ export function SpotifyMiniPlayer() {
               return
             }
             controllerRef.current = controller
-            try {
-              controller.seek?.(START_SEC)
-              controller.play()
-            } catch {
-              // Browser autoplay policy may require clicking Play inside the embed
+            if (!mutedRef.current) {
+              try {
+                controller.seek?.(START_SEC)
+                controller.play()
+              } catch {
+                // Browser autoplay policy may require clicking Play inside the embed
+              }
             }
           },
         )
@@ -100,7 +118,7 @@ export function SpotifyMiniPlayer() {
 
     // Retry playback once on the user's first click/tap on the page
     const onFirstGesture = () => {
-      if (firstClickTriedRef.current) return
+      if (firstClickTriedRef.current || mutedRef.current) return
       firstClickTriedRef.current = true
       try {
         controllerRef.current?.seek?.(START_SEC)
