@@ -150,11 +150,11 @@ export function AyushmaanHero3D({ compact = false }: AyushmaanHero3DProps) {
           </div>
 
           <motion.img
-            src="/images/ayushmaan-bust.png"
-            alt="Ayushmaan Singh stylized 3D character"
+            src="/images/ayushmaan-bust.png?v=2"
+            alt="Ayushmaan Singh Spider-Verse style 3D portrait"
             draggable={false}
             style={{ x: imgShiftX, y: imgShiftY }}
-            className="inset-x-0 absolute bottom-0 z-10 mx-auto h-[92%] w-auto max-w-[108%] object-contain object-bottom"
+            className="absolute bottom-0 left-[-2%] z-10 h-[96%] w-[104%] max-w-none object-cover object-top"
           />
 
           {/* Soft base fade into the Ink card */}
