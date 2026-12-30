@@ -48,9 +48,11 @@ interface HorizontalReelProps {
   musicOn: boolean
   sfxOn: boolean
   trackName: string
+  startAtVerse: boolean
   onToggleAllAudio: () => void
   onToggleMusicOnly: () => void
   onToggleSfxOnly: () => void
+  onToggleStartAtVerse: () => void
   onLoadTrack: (file: File) => void
   modalOpen: boolean
   onOpenAsk: () => void
@@ -91,9 +93,11 @@ export function HorizontalReel({
   musicOn,
   sfxOn,
   trackName,
+  startAtVerse,
   onToggleAllAudio,
   onToggleMusicOnly,
   onToggleSfxOnly,
+  onToggleStartAtVerse,
   onLoadTrack,
   modalOpen,
   onOpenAsk,
@@ -312,15 +316,18 @@ export function HorizontalReel({
       const from = stopIdxRef.current
       if (clamped === from && !opts?.forceIgnition) return
 
-      // Play context-matched softened car SFX
+      // Context-matched audio: starter motor on launch, true progressive gears 1..7 inside Gearbox,
+      // subtle mechanical tick on normal page snaps (never spams loud revs).
       if (opts?.forceIgnition || (from === 0 && clamped > 0)) {
         synthRadio.playIgnition({ force: opts?.forceIgnition })
-      } else if (clamped === 9 || clamped === 11) {
+      } else if (clamped >= 3 && clamped <= 9) {
+        synthRadio.playGearShift(clamped - 3)
+      } else if (clamped === 11) {
         synthRadio.playOverdriveRev()
       } else if (clamped === TOTAL_STOPS - 1) {
         synthRadio.playGearIdle()
       } else {
-        synthRadio.playShiftBoom()
+        synthRadio.playUiTick()
       }
 
       // Trigger one-shot cinematic transition overlays
@@ -567,6 +574,17 @@ export function HorizontalReel({
                     </span>
                     <span className={`font-mono ${sfxOn ? 'text-[#e8b84b]' : 'text-[#7a8296]'}`}>
                       {sfxOn ? 'ON' : 'OFF'}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={onToggleStartAtVerse}
+                    className="flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-xs text-[#eef0f5] transition-colors hover:bg-[#1a1e28]"
+                  >
+                    <span className="truncate text-[#a3a9b8]">Start @ 0:27 (verse)</span>
+                    <span className={`font-mono ${startAtVerse ? 'text-[#e8b84b]' : 'text-[#7a8296]'}`}>
+                      {startAtVerse ? 'ON' : 'OFF'}
                     </span>
                   </button>
 

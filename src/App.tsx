@@ -120,6 +120,10 @@ export default function App() {
     await synthRadio.loadLocalTrack(file)
   }
 
+  const handleToggleStartAtVerse = () => {
+    synthRadio.toggleStartAtVerse()
+  }
+
   const anyModalOpen = Boolean(selectedProject || askOpen || resumeOpen || cameraOpen)
   const audioActive = audio.musicOn || audio.sfxOn
 
@@ -138,9 +142,11 @@ export default function App() {
           musicOn={audio.musicOn}
           sfxOn={audio.sfxOn}
           trackName={audio.trackName}
+          startAtVerse={audio.startAtVerse}
           onToggleAllAudio={handleToggleAllAudio}
           onToggleMusicOnly={handleToggleMusicOnly}
           onToggleSfxOnly={handleToggleSfxOnly}
+          onToggleStartAtVerse={handleToggleStartAtVerse}
           onLoadTrack={handleLoadTrack}
           modalOpen={anyModalOpen}
           onOpenAsk={() => setAskOpen(true)}
