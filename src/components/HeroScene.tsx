@@ -1,5 +1,6 @@
 import { Sun, Moon, Volume2, VolumeX, ArrowUpRight } from 'lucide-react'
 import { PORTFOLIO, VIDEO_ASSETS } from '../data/portfolio'
+import { synthRadio } from '../utils/synthRadio'
 import { DynamicSkyLayer } from './DynamicSkyLayer'
 import { AyushmaanHero3D } from './AyushmaanHero3D'
 
@@ -28,6 +29,7 @@ export function HeroScene({
   mobileNightUrl,
 }: HeroSceneProps) {
   const scrollToWork = () => {
+    synthRadio.playIgnition({ force: true })
     const el = document.querySelector('#work')
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }

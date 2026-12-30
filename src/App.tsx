@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { MotionConfig } from 'framer-motion'
 import Lenis from 'lenis'
 import { PORTFOLIO, type ProjectItem } from './data/portfolio'
-import { synthRadio } from './utils/synthRadio'
+import { synthRadio, type AudioSnapshot } from './utils/synthRadio'
 import { ScrollProgressBar } from './components/ScrollProgressBar'
 import { HorizontalReel } from './components/HorizontalReel'
 import { HeroScene } from './components/HeroScene'
@@ -21,7 +21,7 @@ import { CameraCaptureModal } from './components/CameraCaptureModal'
 
 export default function App() {
   const [isNight, setIsNight] = useState(true)
-  const [musicPlaying, setMusicPlaying] = useState(false)
+  const [audio, setAudio] = useState<AudioSnapshot>(() => synthRadio.getState())
   const [activeSection, setActiveSection] = useState('')
   const [showServiceCta, setShowServiceCta] = useState(false)
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null)
@@ -29,13 +29,17 @@ export default function App() {
   const [resumeOpen, setResumeOpen] = useState(false)
   const [cameraOpen, setCameraOpen] = useState(false)
 
-  // Buttery inertia smooth scrolling (drives the desktop horizontal reel effortlessly!)
+  useEffect(() => synthRadio.subscribe(setAudio), [])
+
+  // Enable Lenis smooth scrolling ONLY on mobile/tablet (<1024px).
+  // Desktop (1024px+) uses strict discrete 1-scroll = 1-stop stepping in HorizontalReel.
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (prefersReduced) return
+    const isDesktop = window.matchMedia('(min-width: 1024px)').matches
+    if (prefersReduced || isDesktop) return
 
     const lenis = new Lenis({
-      duration: 1.1,
+      duration: 1.05,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
     })
@@ -100,10 +104,24 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const handleToggleMusic = async () => {
-    const next = await synthRadio.toggle()
-    setMusicPlaying(next)
+  const handleToggleAllAudio = async () => {
+    await synthRadio.toggle()
   }
+
+  const handleToggleMusicOnly = async () => {
+    await synthRadio.setMusicEnabled(!audio.musicOn)
+  }
+
+  const handleToggleSfxOnly = () => {
+    synthRadio.setSfxEnabled(!audio.sfxOn)
+  }
+
+  const handleLoadTrack = async (file: File) => {
+    await synthRadio.loadLocalTrack(file)
+  }
+
+  const anyModalOpen = Boolean(selectedProject || askOpen || resumeOpen || cameraOpen)
+  const audioActive = audio.musicOn || audio.sfxOn
 
   return (
     <MotionConfig reducedMotion="user">
@@ -113,12 +131,18 @@ export default function App() {
           <ScrollProgressBar />
         </div>
 
-        {/* DESKTOP (1024px+): True Original Left -> Right Concept A Cinema Reel + 3D WX150 + Mini-Car Scrubber */}
+        {/* DESKTOP (1024px+): Discrete 1-scroll-per-stop horizontal reel + real car SFX + 3D WX150 */}
         <HorizontalReel
           isNight={isNight}
           onToggleTheme={() => setIsNight((v) => !v)}
-          musicPlaying={musicPlaying}
-          onToggleMusic={handleToggleMusic}
+          musicOn={audio.musicOn}
+          sfxOn={audio.sfxOn}
+          trackName={audio.trackName}
+          onToggleAllAudio={handleToggleAllAudio}
+          onToggleMusicOnly={handleToggleMusicOnly}
+          onToggleSfxOnly={handleToggleSfxOnly}
+          onLoadTrack={handleLoadTrack}
+          modalOpen={anyModalOpen}
           onOpenAsk={() => setAskOpen(true)}
           onOpenResume={() => setResumeOpen(true)}
           onOpenCamera={() => setCameraOpen(true)}
@@ -130,8 +154,8 @@ export default function App() {
           <HeroScene
             isNight={isNight}
             onToggleTheme={() => setIsNight((v) => !v)}
-            musicPlaying={musicPlaying}
-            onToggleMusic={handleToggleMusic}
+            musicPlaying={audioActive}
+            onToggleMusic={handleToggleAllAudio}
             onOpenResume={() => setResumeOpen(true)}
             avatarUrl="/images/avatar.jpg"
             mobileNightUrl="/images/hero-night-mobile-pixel.jpg"

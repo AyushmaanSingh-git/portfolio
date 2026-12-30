@@ -1,10 +1,21 @@
-import { useRef, useState, useEffect } from 'react'
-import { motion, AnimatePresence, useScroll, useTransform, useMotionValueEvent } from 'framer-motion'
+import { useRef, useState, useEffect, useCallback } from 'react'
+import {
+  motion,
+  AnimatePresence,
+  useMotionValue,
+  animate,
+  useTransform,
+  useMotionValueEvent,
+} from 'framer-motion'
 import {
   Sun,
   Moon,
   Volume2,
   VolumeX,
+  ChevronDown,
+  Music,
+  Zap,
+  Upload,
   MessageSquare,
   ArrowUpRight,
   Disc3,
@@ -28,8 +39,14 @@ import { ToolkitGiftStage } from './ToolkitGiftStage'
 interface HorizontalReelProps {
   isNight: boolean
   onToggleTheme: () => void
-  musicPlaying: boolean
-  onToggleMusic: () => void
+  musicOn: boolean
+  sfxOn: boolean
+  trackName: string
+  onToggleAllAudio: () => void
+  onToggleMusicOnly: () => void
+  onToggleSfxOnly: () => void
+  onLoadTrack: (file: File) => void
+  modalOpen: boolean
   onOpenAsk: () => void
   onOpenResume: () => void
   onOpenCamera: () => void
@@ -46,23 +63,33 @@ const CHAPTERS = [
   { id: '06', label: 'Contact' },
 ]
 
-// Piecewise scroll timeline (outer container is 1260vh tall — ZERO dead scroll at start!):
-//   0.00 -> 0.25  : Instant launch & slide Panel 00 -> Panel 03 (passes About & Work)
-//   0.25 -> 0.54  : Panel 03 Gearbox HOLD — scrolling shifts all 7 gears (1st -> Overdrive)
-//   0.54 -> 0.62  : Slide Panel 03 -> Panel 04
-//   0.62 -> 0.82  : Panel 04 Supra MKIV Hood HOLD — hood opens & 12 tools rise from 2JZ bay
-//   0.82 -> 1.00  : Slide Panel 04 -> Panel 06 (passes Blue WX150 & Contact)
+// Discrete stop timeline (1 wheel gesture = strictly 1 stop):
+//   Stop  0       : 00 Intro (0.00)
+//   Stop  1       : 01 About
+//   Stop  2       : 02 Work
+//   Stops 3 .. 9  : 03 Gearbox (1st -> Overdrive, 7 discrete shifts)
+//   Stop  10      : 04 Supra Hood entry (0.62)
+//   Stop  11      : 04 Supra Hood wide open + 12 tools raised (0.82)
+//   Stop  12      : 05 Blue Sony DSC-WX150 (iris opens cleanly)
+//   Stop  13      : 06 Contact (1.00)
 const T_HERO_END = 0
 const T_GEAR_START = 0.25
 const T_GEAR_END = 0.54
 const T_TOOL_START = 0.62
 const T_TOOL_END = 0.82
+const TOTAL_STOPS = 14
 
 export function HorizontalReel({
   isNight,
   onToggleTheme,
-  musicPlaying,
-  onToggleMusic,
+  musicOn,
+  sfxOn,
+  trackName,
+  onToggleAllAudio,
+  onToggleMusicOnly,
+  onToggleSfxOnly,
+  onLoadTrack,
+  modalOpen,
   onOpenAsk,
   onOpenResume,
   onOpenCamera,
@@ -71,16 +98,20 @@ export function HorizontalReel({
   const outerRef = useRef<HTMLDivElement | null>(null)
   const reelRef = useRef<HTMLDivElement | null>(null)
   const panelRefs = useRef<(HTMLElement | null)[]>([])
+  const audioMenuRef = useRef<HTMLDivElement | null>(null)
+  const trackInputRef = useRef<HTMLInputElement | null>(null)
 
   const [maxTranslate, setMaxTranslate] = useState(4980)
   const [journeyOffset, setJourneyOffset] = useState(2400)
   const [toolkitOffset, setToolkitOffset] = useState(3400)
   const [panelOffsets, setPanelOffsets] = useState<number[]>([0, 1440, 2390, 3456, 4896, 6336, 7574])
 
+  const [stopIdx, setStopIdx] = useState(0)
   const [activeChapter, setActiveChapter] = useState(0)
   const [carMoving, setCarMoving] = useState(false)
   const [carDir, setCarDir] = useState<1 | -1>(1)
   const [burstKey, setBurstKey] = useState(0)
+  const [audioMenuOpen, setAudioMenuOpen] = useState(false)
 
   const [gearFloat, setGearFloat] = useState(0)
   const [gearIdx, setGearIdx] = useState(0)
@@ -91,9 +122,16 @@ export function HorizontalReel({
   const [workFilter, setWorkFilter] = useState<(typeof PORTFOLIO.work.categories)[number]>('All')
   const [copied, setCopied] = useState(false)
 
-  const prevScrollRef = useRef(0)
-  const launchFiredRef = useRef(false)
+  const stopIdxRef = useRef(0)
+  const prevProgressRef = useRef(0)
+  const animatingRef = useRef(false)
+  const gestureConsumedRef = useRef(false)
+  const wheelQuietTimerRef = useRef<number | null>(null)
   const moveTimer = useRef<number | null>(null)
+  const animControlsRef = useRef<ReturnType<typeof animate> | null>(null)
+
+  const reelProgressMV = useMotionValue(0)
+  const scrollYProgress = reelProgressMV
 
   useEffect(() => {
     const measure = () => {
@@ -114,11 +152,6 @@ export function HorizontalReel({
       ro.disconnect()
     }
   }, [])
-
-  const { scrollYProgress } = useScroll({
-    target: outerRef,
-    offset: ['start start', 'end end'],
-  })
 
   const stops = PORTFOLIO.journey.stops
   const maxGearIdx = stops.length - 1
@@ -169,31 +202,45 @@ export function HorizontalReel({
   const scrubberLeft = useTransform(scrollYProgress, [0, 1], ['2%', '96%'])
   const scrubberFill = useTransform(scrollYProgress, [0, 1], ['0%', '100%'])
 
-  const progressForChapter = (idx: number): number => {
-    if (idx <= 0) return 0
-    if (idx === 3) return T_GEAR_START
-    if (idx === 4) return T_TOOL_START
-    if (idx >= CHAPTERS.length - 1) return 1
-    const offset = panelOffsets[idx] ?? 0
-    if (idx < 3) {
-      const ratio = journeyOffset > 0 ? Math.min(1, offset / journeyOffset) : 0
-      return T_HERO_END + ratio * (T_GEAR_START - T_HERO_END)
-    }
-    const span = Math.max(1, maxTranslate - toolkitOffset)
-    const ratio = Math.min(1, Math.max(0, (offset - toolkitOffset) / span))
-    return T_TOOL_END + ratio * (1 - T_TOOL_END)
-  }
+  const progressForChapter = useCallback(
+    (idx: number): number => {
+      if (idx <= 0) return 0
+      if (idx === 3) return T_GEAR_START
+      if (idx === 4) return T_TOOL_START
+      if (idx >= CHAPTERS.length - 1) return 1
+      const offset = panelOffsets[idx] ?? 0
+      if (idx < 3) {
+        const ratio = journeyOffset > 0 ? Math.min(1, offset / journeyOffset) : 0
+        return T_HERO_END + ratio * (T_GEAR_START - T_HERO_END)
+      }
+      const span = Math.max(1, maxTranslate - toolkitOffset)
+      const ratio = Math.min(1, Math.max(0, (offset - toolkitOffset) / span))
+      return T_TOOL_END + ratio * (1 - T_TOOL_END)
+    },
+    [panelOffsets, journeyOffset, maxTranslate, toolkitOffset],
+  )
+
+  const progressForStop = useCallback(
+    (s: number): number => {
+      const clamped = Math.max(0, Math.min(TOTAL_STOPS - 1, s))
+      if (clamped === 0) return 0
+      if (clamped === 1) return progressForChapter(1)
+      if (clamped === 2) return progressForChapter(2)
+      if (clamped >= 3 && clamped <= 9) {
+        return T_GEAR_START + ((clamped - 3) / maxGearIdx) * (T_GEAR_END - T_GEAR_START)
+      }
+      if (clamped === 10) return T_TOOL_START
+      if (clamped === 11) return T_TOOL_END
+      if (clamped === 12) return progressForChapter(5)
+      return 1
+    },
+    [maxGearIdx, progressForChapter],
+  )
 
   useMotionValueEvent(scrollYProgress, 'change', (v) => {
-    const dir: 1 | -1 = v >= prevScrollRef.current ? 1 : -1
-    if (prevScrollRef.current <= 0.004 && v > 0.004 && !launchFiredRef.current) {
-      launchFiredRef.current = true
-      synthRadio.playLaunchWhoosh()
-    } else if (v <= 0.002) {
-      launchFiredRef.current = false
-    }
+    const dir: 1 | -1 = v >= prevProgressRef.current ? 1 : -1
     setCarDir(dir)
-    prevScrollRef.current = v
+    prevProgressRef.current = v
     setCarMoving(true)
 
     const inJourney = v >= T_GEAR_START - 0.005 && v <= T_GEAR_END + 0.005
@@ -217,7 +264,6 @@ export function HorizontalReel({
       prevGearIdxRef.current = nextGear
       setGearIdx(nextGear)
       setBurstKey((k) => k + 1)
-      if (inJourney) synthRadio.playShiftBoom()
     }
 
     let nextCh = 0
@@ -243,33 +289,119 @@ export function HorizontalReel({
   useEffect(() => {
     return () => {
       if (moveTimer.current) window.clearTimeout(moveTimer.current)
+      if (wheelQuietTimerRef.current) window.clearTimeout(wheelQuietTimerRef.current)
+      animControlsRef.current?.stop()
     }
   }, [])
 
-  const jumpToProgress = (targetProgress: number) => {
-    if (!outerRef.current) return
-    const top = outerRef.current.offsetTop
-    const scrollable = outerRef.current.offsetHeight - window.innerHeight
-    window.scrollTo({ top: top + targetProgress * scrollable, behavior: 'smooth' })
-  }
+  const goToStop = useCallback(
+    (targetIdx: number, opts?: { forceIgnition?: boolean }) => {
+      const clamped = Math.max(0, Math.min(TOTAL_STOPS - 1, targetIdx))
+      const from = stopIdxRef.current
+      if (clamped === from && !opts?.forceIgnition) return
 
-  const jumpToChapter = (idx: number) => {
-    jumpToProgress(progressForChapter(idx))
-  }
+      // Play context-matched real trimmed car SFX
+      if (opts?.forceIgnition || (from === 0 && clamped > 0)) {
+        synthRadio.playIgnition({ force: opts?.forceIgnition })
+      } else if (clamped === 9 || clamped === 11) {
+        synthRadio.playOverdriveRev()
+      } else if (clamped === TOTAL_STOPS - 1) {
+        synthRadio.playGearIdle()
+      } else {
+        synthRadio.playShiftBoom()
+      }
 
-  const jumpToGear = (idx: number) => {
-    const clamped = Math.max(0, Math.min(maxGearIdx, idx))
-    const p = T_GEAR_START + (clamped / maxGearIdx) * (T_GEAR_END - T_GEAR_START)
-    jumpToProgress(p)
-  }
+      stopIdxRef.current = clamped
+      setStopIdx(clamped)
+      setCarDir(clamped >= from ? 1 : -1)
+      setBurstKey((k) => k + 1)
+
+      const isGearShift = from >= 3 && from <= 9 && clamped >= 3 && clamped <= 9
+      const isHoodReveal = (from === 10 && clamped === 11) || (from === 11 && clamped === 10)
+      const duration = isHoodReveal ? 1.1 : isGearShift ? 0.48 : from === 0 ? 0.85 : 0.78
+
+      animatingRef.current = true
+      animControlsRef.current?.stop()
+      animControlsRef.current = animate(reelProgressMV, progressForStop(clamped), {
+        duration,
+        ease: [0.22, 1, 0.36, 1],
+        onComplete: () => {
+          animatingRef.current = false
+        },
+      })
+    },
+    [progressForStop, reelProgressMV],
+  )
+
+  const jumpToChapter = useCallback(
+    (idx: number, opts?: { forceIgnition?: boolean }) => {
+      const chapterToStop = [0, 1, 2, 3, 10, 12, 13]
+      goToStop(chapterToStop[Math.max(0, Math.min(CHAPTERS.length - 1, idx))] ?? 0, opts)
+    },
+    [goToStop],
+  )
+
+  const jumpToGear = useCallback(
+    (idx: number) => {
+      const clamped = Math.max(0, Math.min(maxGearIdx, idx))
+      goToStop(3 + clamped)
+    },
+    [goToStop, maxGearIdx],
+  )
+
+  // Strict 1 scroll gesture = 1 page/gear stop (handles MacBook trackpad inertia!)
+  useEffect(() => {
+    const onWheel = (e: WheelEvent) => {
+      if (!window.matchMedia('(min-width: 1024px)').matches) return
+      if (modalOpen) return
+
+      e.preventDefault()
+
+      // Keep gesture locked until trackpad inertia settles for 180ms
+      if (wheelQuietTimerRef.current) window.clearTimeout(wheelQuietTimerRef.current)
+      wheelQuietTimerRef.current = window.setTimeout(() => {
+        gestureConsumedRef.current = false
+      }, 180)
+
+      const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX
+      if (Math.abs(delta) < 6) return
+      if (gestureConsumedRef.current || animatingRef.current) return
+
+      gestureConsumedRef.current = true
+      const dir = delta > 0 ? 1 : -1
+      goToStop(stopIdxRef.current + dir)
+    }
+
+    window.addEventListener('wheel', onWheel, { passive: false })
+    return () => window.removeEventListener('wheel', onWheel)
+  }, [goToStop, modalOpen])
+
+  // Close audio dropdown on outside click
+  useEffect(() => {
+    if (!audioMenuOpen) return
+    const onDown = (e: MouseEvent) => {
+      if (audioMenuRef.current && !audioMenuRef.current.contains(e.target as Node)) {
+        setAudioMenuOpen(false)
+      }
+    }
+    window.addEventListener('mousedown', onDown)
+    return () => window.removeEventListener('mousedown', onDown)
+  }, [audioMenuOpen])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (modalOpen) return
       const tag = (e.target as HTMLElement)?.tagName
       if (tag === 'INPUT' || tag === 'TEXTAREA' || e.metaKey || e.ctrlKey || e.altKey) return
       const k = e.key.toLowerCase()
-      if (k === 'arrowright') jumpToChapter(Math.min(CHAPTERS.length - 1, activeChapter + 1))
-      if (k === 'arrowleft') jumpToChapter(Math.max(0, activeChapter - 1))
+      if (k === 'arrowright' || k === 'arrowdown') {
+        e.preventDefault()
+        goToStop(stopIdxRef.current + 1)
+      }
+      if (k === 'arrowleft' || k === 'arrowup') {
+        e.preventDefault()
+        goToStop(stopIdxRef.current - 1)
+      }
       if (k === 'g') window.open('https://github.com/AyushmaanSingh-git', '_blank', 'noreferrer')
       if (k === 'i') window.open('https://www.instagram.com/teen.spiritphase/', '_blank', 'noreferrer')
       if (k === 'l') window.open('https://www.linkedin.com/in/ayushmaan-singh-73b710301', '_blank', 'noreferrer')
@@ -279,7 +411,7 @@ export function HorizontalReel({
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  })
+  }, [goToStop, modalOpen, onOpenResume])
 
   const copyEmail = async () => {
     try {
@@ -299,8 +431,10 @@ export function HorizontalReel({
   const currentGear = stops[gearIdx]
   const off = PORTFOLIO.offHours
 
+  const audioActive = musicOn || sfxOn
+
   return (
-    <div ref={outerRef} className="relative hidden lg:block" style={{ height: '1260vh' }}>
+    <div ref={outerRef} className="relative hidden h-[100svh] overflow-hidden bg-[#0b0d14] lg:block">
       {/* Quiet Fixed Top Bar (60px) */}
       <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between border-b border-[#eef0f5]/8 bg-[#0b0d14]/72 px-8 backdrop-blur-md">
         <button
@@ -340,16 +474,100 @@ export function HorizontalReel({
               : <Moon className="h-4 w-4 text-[#7a8296]" strokeWidth={1.5} />}
             <span>{isNight ? 'Day' : 'Night'}</span>
           </button>
-          <button
-            type="button"
-            onClick={onToggleMusic}
-            className="inline-flex cursor-pointer items-center gap-2 transition-colors duration-150 hover:text-[#eef0f5]"
-          >
-            {musicPlaying
-              ? <Volume2 className="h-4 w-4 text-[#e8b84b]" strokeWidth={1.5} />
-              : <VolumeX className="h-4 w-4 text-[#7a8296]" strokeWidth={1.5} />}
-            <span>{musicPlaying ? 'Audio on' : 'Audio'}</span>
-          </button>
+          <div ref={audioMenuRef} className="relative flex items-center gap-0.5">
+            <button
+              type="button"
+              onClick={() => {
+                const turningOn = !(musicOn || sfxOn)
+                onToggleAllAudio()
+                if (turningOn && stopIdxRef.current === 0) {
+                  synthRadio.playIgnition({ force: true })
+                }
+              }}
+              className="inline-flex cursor-pointer items-center gap-2 transition-colors duration-150 hover:text-[#eef0f5]"
+            >
+              {audioActive
+                ? <Volume2 className="h-4 w-4 text-[#e8b84b]" strokeWidth={1.5} />
+                : <VolumeX className="h-4 w-4 text-[#7a8296]" strokeWidth={1.5} />}
+              <span>{audioActive ? 'Audio on' : 'Audio'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setAudioMenuOpen((v) => !v)}
+              aria-label="Audio settings"
+              className="inline-flex h-7 w-5 cursor-pointer items-center justify-center rounded text-[#7a8296] transition-colors hover:text-[#eef0f5]"
+            >
+              <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.5} />
+            </button>
+
+            <AnimatePresence>
+              {audioMenuOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 4 }}
+                  transition={{ duration: 0.14 }}
+                  className="absolute right-0 top-10 z-50 w-60 rounded-xl border border-[#eef0f5]/12 bg-[#11141c]/96 p-3 shadow-2xl backdrop-blur-md"
+                >
+                  <button
+                    type="button"
+                    onClick={onToggleMusicOnly}
+                    className="flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-xs text-[#eef0f5] transition-colors hover:bg-[#1a1e28]"
+                  >
+                    <span className="flex items-center gap-2 truncate">
+                      <Music className="h-3.5 w-3.5 shrink-0 text-[#7a8296]" strokeWidth={1.5} />
+                      <span className="truncate">{trackName}</span>
+                    </span>
+                    <span className={`font-mono ${musicOn ? 'text-[#e8b84b]' : 'text-[#7a8296]'}`}>
+                      {musicOn ? 'ON' : 'OFF'}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={onToggleSfxOnly}
+                    className="flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-xs text-[#eef0f5] transition-colors hover:bg-[#1a1e28]"
+                  >
+                    <span className="flex items-center gap-2">
+                      <Zap className="h-3.5 w-3.5 text-[#7a8296]" strokeWidth={1.5} />
+                      <span>Car SFX</span>
+                    </span>
+                    <span className={`font-mono ${sfxOn ? 'text-[#e8b84b]' : 'text-[#7a8296]'}`}>
+                      {sfxOn ? 'ON' : 'OFF'}
+                    </span>
+                  </button>
+
+                  <div className="my-2 border-t border-[#eef0f5]/8" />
+
+                  <button
+                    type="button"
+                    onClick={() => trackInputRef.current?.click()}
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-[#a3a9b8] transition-colors hover:bg-[#1a1e28] hover:text-[#eef0f5]"
+                  >
+                    <Upload className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
+                    <span>Load local track (.mp3)</span>
+                  </button>
+                  <input
+                    ref={trackInputRef}
+                    type="file"
+                    accept="audio/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0]
+                      if (file) {
+                        onLoadTrack(file)
+                        setAudioMenuOpen(false)
+                      }
+                      e.target.value = ''
+                    }}
+                  />
+                  <p className="px-2.5 pt-1 font-mono text-[10px] leading-snug text-[#7a8296]">
+                    Plays locally in your browser. Zero upload.
+                  </p>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
           <button
             type="button"
             onClick={onOpenAsk}
@@ -453,7 +671,7 @@ export function HorizontalReel({
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <button
                     type="button"
-                    onClick={() => jumpToChapter(2)}
+                    onClick={() => jumpToChapter(2, { forceIgnition: true })}
                     className="inline-flex h-11 cursor-pointer items-center rounded-lg bg-[#e8b84b] px-5 text-sm font-medium text-[#0b0d14] transition-opacity duration-150 hover:opacity-90 active:scale-[0.98]"
                   >
                     View work
@@ -470,7 +688,7 @@ export function HorizontalReel({
 
                 <div className="flex items-center gap-2 pt-3 text-xs text-[#7a8296]">
                   <span className="keycap">→</span>
-                  <span>Scroll down to move right</span>
+                  <span>One scroll = one stop</span>
                 </div>
               </motion.div>
 
@@ -1033,13 +1251,16 @@ export function HorizontalReel({
               ))}
             </div>
             <span className="font-mono text-xs tabular-nums text-[#7a8296]">
+              {String(stopIdx + 1).padStart(2, '0')}/{TOTAL_STOPS} ·{' '}
               {activeChapter === 3
                 ? `${currentGear.year} · scroll to shift`
-                : activeChapter === 4
+                : stopIdx === 10
                   ? 'Scroll to open hood'
-                  : activeChapter === CHAPTERS.length - 1
-                    ? 'End of reel'
-                    : 'Scroll to move right'}
+                  : stopIdx === 11
+                    ? 'Scroll to WX150'
+                    : activeChapter === CHAPTERS.length - 1
+                      ? 'End of reel'
+                      : 'Scroll for next stop'}
             </span>
           </div>
         </div>
