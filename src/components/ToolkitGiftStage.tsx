@@ -100,7 +100,7 @@ export function ToolkitGiftStage({ progress, compact = false }: ToolkitGiftStage
         Tools under the hood
       </h2>
       <p className="mt-2 text-sm text-[#a3a9b8]">
-        {PORTFOLIO.toolkit.length} languages and tools from GitHub (AyushmaanSingh-git). Scroll to open the bay
+        {PORTFOLIO.toolkit.length} languages, tools, and hardware platforms across GitHub and lab builds. Scroll to open the bay
       </p>
 
       {/* 12-tile toolkit grid rising from the 2JZ engine bay */}

@@ -108,7 +108,7 @@ export function AskDrawer({ open, onClose }: { open: boolean; onClose: () => voi
   const [messages, setMessages] = useState<ChatMsg[]>([
     {
       role: 'assistant',
-      text: 'Ask about links, college, toolkit, or hobbies. Projects and experience are template slots ready to fill in later.',
+      text: 'Ask about projects (Sony-Memories-Mac, WhatWeUpTo, SussyBaka), college, toolkit, or hobbies.',
     },
   ])
   const [input, setInput] = useState('')
@@ -119,7 +119,7 @@ export function AskDrawer({ open, onClose }: { open: boolean; onClose: () => voi
     const q = query.toLowerCase()
     const match = PORTFOLIO.faqs.find((f) => f.keywords.some((kw) => q.includes(kw)))
     if (match) return match.answer
-    return 'Try asking about links, college, toolkit, template slots, or hobbies.'
+    return 'Try asking about projects, links, college, toolkit, or hobbies.'
   }
 
   const ask = (question: string) => {
@@ -256,7 +256,7 @@ export function ResumeModal({ open, onClose }: { open: boolean; onClose: () => v
           </button>
         </div>
 
-        <p className="font-mono text-xs text-[#6b7487]">Resume · Template</p>
+        <p className="font-mono text-xs text-[#6b7487]">Resume</p>
         <h3 className="mt-2 text-3xl font-medium tracking-[-0.025em]">{r.name}</h3>
         <p className="mt-1 text-sm text-[#4b5565]">{r.title}</p>
         <p className="mt-4 text-sm leading-relaxed text-[#4b5565]">{r.summary}</p>
@@ -279,7 +279,7 @@ export function ResumeModal({ open, onClose }: { open: boolean; onClose: () => v
 
         <div className="my-6 border-t border-[#111827]/10" />
 
-        <h4 className="font-mono text-xs text-[#6b7487]">Experience · Template</h4>
+        <h4 className="font-mono text-xs text-[#6b7487]">Education and highlights</h4>
         <div className="mt-4 space-y-5">
           {r.experience.map((exp) => (
             <div key={exp.role}>

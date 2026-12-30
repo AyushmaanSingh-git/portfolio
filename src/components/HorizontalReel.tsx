@@ -445,24 +445,24 @@ export function HorizontalReel({
               Background and education
             </h2>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-[#a3a9b8]">
-              First-year B.Tech CSE student at Graphic Era, Dehradun, focused on C and Python fundamentals. Experience and project entries below are editable template slots ready to fill in later.
+              First-year B.Tech CSE (Core) student at Graphic Era, Dehradun. Completed 1st semester across C, Python, Basic Electronics, Engineering Maths, and AutoCAD — building software, macOS utilities, and DIY hardware along the way.
             </p>
 
             <div className="mt-10 max-w-xl space-y-6 border-l border-[#eef0f5]/12 pl-6">
               <div>
-                <p className="font-mono text-xs tabular-nums text-[#e8b84b]">2026 — present</p>
-                <h3 className="mt-1 text-lg font-medium text-[#eef0f5]">Graphic Era University</h3>
-                <p className="text-sm text-[#a3a9b8]">B.Tech in Computer Science and Engineering · Dehradun</p>
+                <p className="font-mono text-xs tabular-nums text-[#e8b84b]">Aug 2026 — present</p>
+                <h3 className="mt-1 text-lg font-medium text-[#eef0f5]">Graphic Era Deemed University</h3>
+                <p className="text-sm text-[#a3a9b8]">B.Tech CSE (Core) · Dehradun · MUN delegate, Market Mayhem, ad sprint, GEU certificates</p>
               </div>
               <div>
-                <p className="font-mono text-xs tabular-nums text-[#7a8296]">YYYY — YYYY · Template</p>
-                <h3 className="mt-1 text-lg font-medium text-[#eef0f5]">[Experience or club slot]</h3>
-                <p className="text-sm text-[#7a8296]">Add internships, hackathons, or roles in src/data/portfolio.ts.</p>
+                <p className="font-mono text-xs tabular-nums text-[#7a8296]">Now · 2nd semester prep</p>
+                <h3 className="mt-1 text-lg font-medium text-[#eef0f5]">Intermediate C (TCS 201) and SwiftUI</h3>
+                <p className="text-sm text-[#7a8296]">Self-studying functions, recursion, and storage classes while refining Sony-Memories-Mac and WhatWeUpTo</p>
               </div>
               <div>
-                <p className="font-mono text-xs tabular-nums text-[#7a8296]">Now · Template</p>
-                <h3 className="mt-1 text-lg font-medium text-[#eef0f5]">[Current focus]</h3>
-                <p className="text-sm text-[#7a8296]">Placeholder for your active project or coursework focus.</p>
+                <p className="font-mono text-xs tabular-nums text-[#7a8296]">Graduated 2026</p>
+                <h3 className="mt-1 text-lg font-medium text-[#eef0f5]">Sunbeam School Lahartara</h3>
+                <p className="text-sm text-[#7a8296]">Senior Secondary (CBSE, PCM) · Varanasi</p>
               </div>
             </div>
 
@@ -494,7 +494,7 @@ export function HorizontalReel({
           >
             <div className="flex items-end justify-between gap-6">
               <div>
-                <p className="font-mono text-xs tabular-nums text-[#7a8296]">02 · Selected work · Template</p>
+                <p className="font-mono text-xs tabular-nums text-[#7a8296]">02 · Selected work</p>
                 <h2 className="mt-2 text-4xl font-medium tracking-[-0.025em] text-[#eef0f5] xl:text-5xl">
                   Works
                 </h2>
@@ -758,9 +758,9 @@ export function HorizontalReel({
                 </div>
 
                 <div className="ink-card rounded-xl p-5">
-                  <p className="font-mono text-xs text-[#7a8296]">Cameras and scale</p>
+                  <p className="font-mono text-xs text-[#7a8296]">Cameras and garage</p>
                   <p className="mt-2 text-sm leading-relaxed text-[#a3a9b8]">
-                    Sony DSC-WX150 &amp; W110 · Hot Wheels · RC drift · CB350RS
+                    Sony DSC-WX150 &amp; W110 · Activa 6G · Classic 350 · CB350 RS
                   </p>
                 </div>
               </div>
