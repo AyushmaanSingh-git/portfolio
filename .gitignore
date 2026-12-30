@@ -11,6 +11,7 @@ dist-ssr/
 
 # Local drafts / archived assets
 archive-painterly/
+public/audio/six-days.mp3
 
 # Logs & OS noise
 *.log
