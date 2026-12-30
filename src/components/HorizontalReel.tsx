@@ -17,6 +17,7 @@ import {
   Aperture,
 } from 'lucide-react'
 import { PORTFOLIO, VIDEO_ASSETS, type ProjectItem } from '../data/portfolio'
+import { synthRadio } from '../utils/synthRadio'
 import { DynamicSkyLayer } from './DynamicSkyLayer'
 import { JdmCarRig } from './JdmCarRig'
 import { SonyWx150Viewer } from './SonyWx150Viewer'
@@ -45,18 +46,17 @@ const CHAPTERS = [
   { id: '06', label: 'Contact' },
 ]
 
-// Piecewise scroll timeline (outer container is 1120vh tall):
-//   0.00 -> 0.05  : Hero showcase (Panel 00 holds flush at 0)
-//   0.05 -> 0.26  : Horizontal glide Panel 00 -> Panel 03 (passes About & Work)
-//   0.26 -> 0.52  : Panel 03 Gearbox HOLD — scrolling drives car through ALL 7 gears (0 -> 6)
-//   0.52 -> 0.60  : Horizontal glide Panel 03 -> Panel 04
-//   0.60 -> 0.79  : Panel 04 Supra MKIV Hood HOLD — hood opens & 12 tools rise from the 2JZ bay
-//   0.79 -> 1.00  : Horizontal glide Panel 04 -> Panel 06 (passes Blue WX150 & Contact)
-const T_HERO_END = 0.05
-const T_GEAR_START = 0.26
-const T_GEAR_END = 0.52
-const T_TOOL_START = 0.60
-const T_TOOL_END = 0.79
+// Piecewise scroll timeline (outer container is 1260vh tall — ZERO dead scroll at start!):
+//   0.00 -> 0.25  : Instant launch & slide Panel 00 -> Panel 03 (passes About & Work)
+//   0.25 -> 0.54  : Panel 03 Gearbox HOLD — scrolling shifts all 7 gears (1st -> Overdrive)
+//   0.54 -> 0.62  : Slide Panel 03 -> Panel 04
+//   0.62 -> 0.82  : Panel 04 Supra MKIV Hood HOLD — hood opens & 12 tools rise from 2JZ bay
+//   0.82 -> 1.00  : Slide Panel 04 -> Panel 06 (passes Blue WX150 & Contact)
+const T_HERO_END = 0
+const T_GEAR_START = 0.25
+const T_GEAR_END = 0.54
+const T_TOOL_START = 0.62
+const T_TOOL_END = 0.82
 
 export function HorizontalReel({
   isNight,
@@ -92,6 +92,7 @@ export function HorizontalReel({
   const [copied, setCopied] = useState(false)
 
   const prevScrollRef = useRef(0)
+  const launchFiredRef = useRef(false)
   const moveTimer = useRef<number | null>(null)
 
   useEffect(() => {
@@ -125,9 +126,19 @@ export function HorizontalReel({
 
   const reelX = useTransform(
     scrollYProgress,
-    [0, T_HERO_END, T_GEAR_START, T_GEAR_END, T_TOOL_START, T_TOOL_END, 1],
-    [0, 0, -journeyOffset, -journeyOffset, -toolkitOffset, -toolkitOffset, -maxTranslate],
+    [0, T_GEAR_START, T_GEAR_END, T_TOOL_START, T_TOOL_END, 1],
+    [0, -journeyOffset, -journeyOffset, -toolkitOffset, -toolkitOffset, -maxTranslate],
   )
+
+  // Per-section kinetic scroll choreography (distinct transition per chapter)
+  const heroScale = useTransform(scrollYProgress, [0, 0.09], [1, 0.94])
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.11], [1, 0.35])
+  const smokeX = useTransform(scrollYProgress, [0, 0.075], ['100%', '-120%'])
+  const smokeOp = useTransform(scrollYProgress, [0, 0.018, 0.05, 0.085], [0, 0.78, 0.52, 0])
+  const aboutLineScale = useTransform(scrollYProgress, [0.05, 0.16], [0, 1])
+  const workTilt = useTransform(scrollYProgress, [0.12, 0.22], [4, 0])
+  const wxGlowOp = useTransform(scrollYProgress, [0.80, 0.90, 0.98], [0, 0.9, 0.2])
+  const contactLineScale = useTransform(scrollYProgress, [0.90, 0.99], [0, 1])
 
   const gearFloatMV = useTransform(scrollYProgress, [T_GEAR_START, T_GEAR_END], [0, maxGearIdx], {
     clamp: true,
@@ -160,6 +171,12 @@ export function HorizontalReel({
 
   useMotionValueEvent(scrollYProgress, 'change', (v) => {
     const dir: 1 | -1 = v >= prevScrollRef.current ? 1 : -1
+    if (prevScrollRef.current <= 0.004 && v > 0.004 && !launchFiredRef.current) {
+      launchFiredRef.current = true
+      synthRadio.playLaunchWhoosh()
+    } else if (v <= 0.002) {
+      launchFiredRef.current = false
+    }
     setCarDir(dir)
     prevScrollRef.current = v
     setCarMoving(true)
@@ -185,6 +202,7 @@ export function HorizontalReel({
       prevGearIdxRef.current = nextGear
       setGearIdx(nextGear)
       setBurstKey((k) => k + 1)
+      if (inJourney) synthRadio.playShiftBoom()
     }
 
     let nextCh = 0
@@ -267,7 +285,7 @@ export function HorizontalReel({
   const off = PORTFOLIO.offHours
 
   return (
-    <div ref={outerRef} className="relative hidden lg:block" style={{ height: '1120vh' }}>
+    <div ref={outerRef} className="relative hidden lg:block" style={{ height: '1260vh' }}>
       {/* Quiet Fixed Top Bar (60px) */}
       <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between border-b border-[#eef0f5]/8 bg-[#0b0d14]/72 px-8 backdrop-blur-md">
         <button
@@ -344,9 +362,10 @@ export function HorizontalReel({
           className="flex h-full w-max items-stretch will-change-transform"
         >
           {/* PANEL 00 — JDM Pixel Touge Scene + Stylized 3D Bust */}
-          <section
+          <motion.section
             ref={(el) => { panelRefs.current[0] = el }}
-            className="relative flex h-full w-[100vw] shrink-0 items-center overflow-hidden border-r border-[#eef0f5]/8"
+            style={{ scale: heroScale, opacity: heroOpacity }}
+            className="relative flex h-full w-[100vw] shrink-0 origin-right items-center overflow-hidden border-r border-[#eef0f5]/8"
           >
             <div className="pointer-events-none absolute inset-0">
               {VIDEO_ASSETS.heroNight ? (
@@ -397,12 +416,12 @@ export function HorizontalReel({
                 transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                 className="col-span-6 space-y-5 text-left"
               >
-                <p className="font-mono text-xs text-[#a3a9b8]">Graphic Era · Dehradun</p>
+                <p className="font-mono text-xs text-[#a3a9b8]">Graphic Era · Aspiring AI specialist</p>
                 <h1 className="text-[clamp(3rem,5vw,4.5rem)] font-medium leading-[1.03] tracking-[-0.03em] text-[#eef0f5]">
                   Ayushmaan<br />Singh
                 </h1>
                 <p className="max-w-md text-base leading-relaxed text-[#a3a9b8]">
-                  First-year B.Tech CSE student learning C and Python, building small software tools, and shooting vintage Sony CCD cameras.
+                  First-year CS student building native Mac apps, zero-dep web games, and whatever fixes my own setup.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -433,7 +452,7 @@ export function HorizontalReel({
                 <AyushmaanHero3D isNight={isNight} />
               </div>
             </div>
-          </section>
+          </motion.section>
 
           {/* PANEL 01 — About & Résumé */}
           <section
@@ -442,27 +461,32 @@ export function HorizontalReel({
           >
             <p className="font-mono text-xs tabular-nums text-[#7a8296]">01 · About</p>
             <h2 className="mt-3 text-4xl font-medium tracking-[-0.025em] text-[#eef0f5] xl:text-5xl">
-              Background and education
+              Build first, skip the fluff
             </h2>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-[#a3a9b8]">
-              First-year B.Tech CSE (Core) student at Graphic Era, Dehradun. Completed 1st semester across C, Python, Basic Electronics, Engineering Maths, and AutoCAD — building software, macOS utilities, and DIY hardware along the way.
+              I’d rather ship the fix than complain about the workflow. First-year B.Tech CSE at Graphic Era — bouncing between C, Python, SwiftUI, sensors, and old Sony CCDs.
             </p>
 
-            <div className="mt-10 max-w-xl space-y-6 border-l border-[#eef0f5]/12 pl-6">
+            <div className="relative mt-10 max-w-xl space-y-6 pl-6">
+              <motion.div
+                style={{ scaleY: aboutLineScale, transformOrigin: 'top center' }}
+                className="pointer-events-none absolute inset-y-0 left-0 w-px bg-[#e8b84b]/65"
+              />
+              <div className="pointer-events-none absolute inset-y-0 left-0 w-px bg-[#eef0f5]/10" />
               <div>
                 <p className="font-mono text-xs tabular-nums text-[#e8b84b]">Aug 2026 — present</p>
                 <h3 className="mt-1 text-lg font-medium text-[#eef0f5]">Graphic Era Deemed University</h3>
-                <p className="text-sm text-[#a3a9b8]">B.Tech CSE (Core) · Dehradun · MUN delegate, Market Mayhem, ad sprint, GEU certificates</p>
+                <p className="text-sm text-[#a3a9b8]">B.Tech CSE (Core) · Cyber Hunt, Kindle Junior 5.0, TechnIEEEks Phase 3 (Valorant), Arm Wrestling (Under 70kg)</p>
               </div>
               <div>
-                <p className="font-mono text-xs tabular-nums text-[#7a8296]">Now · 2nd semester prep</p>
-                <h3 className="mt-1 text-lg font-medium text-[#eef0f5]">Intermediate C (TCS 201) and SwiftUI</h3>
-                <p className="text-sm text-[#7a8296]">Self-studying functions, recursion, and storage classes while refining Sony-Memories-Mac and WhatWeUpTo</p>
+                <p className="font-mono text-xs tabular-nums text-[#7a8296]">Now</p>
+                <h3 className="mt-1 text-lg font-medium text-[#eef0f5]">Prepping for next semester</h3>
+                <p className="text-sm text-[#7a8296]">Leveling up core C while pushing Sony-Memories-Mac and WhatWeUpTo forward</p>
               </div>
               <div>
                 <p className="font-mono text-xs tabular-nums text-[#7a8296]">Graduated 2026</p>
                 <h3 className="mt-1 text-lg font-medium text-[#eef0f5]">Sunbeam School Lahartara</h3>
-                <p className="text-sm text-[#7a8296]">Senior Secondary (CBSE, PCM) · Varanasi</p>
+                <p className="text-sm text-[#7a8296]">Class 12 (CBSE, PCM) · Varanasi</p>
               </div>
             </div>
 
@@ -517,7 +541,10 @@ export function HorizontalReel({
               </div>
             </div>
 
-            <div className="mt-10 grid grid-cols-12 items-start gap-10">
+            <motion.div
+              style={{ rotateY: workTilt, transformPerspective: 1200 }}
+              className="mt-10 grid grid-cols-12 items-start gap-10"
+            >
               <div className="col-span-7 divide-y divide-[#eef0f5]/8 border-t border-b border-[#eef0f5]/8">
                 {filteredProjects.map((project, idx) => {
                   const isHov = hoveredWork?.id === project.id
@@ -577,7 +604,7 @@ export function HorizontalReel({
                   )
                 })()}
               </div>
-            </div>
+            </motion.div>
           </section>
 
           {/* PANEL 03 — Scroll-Driven Gearbox (1st -> Overdrive) */}
@@ -717,7 +744,12 @@ export function HorizontalReel({
             ref={(el) => { panelRefs.current[5] = el }}
             className="flex h-full w-[86vw] shrink-0 items-center gap-12 border-r border-[#eef0f5]/8 px-16 py-24"
           >
-            <div className="flex w-[48%] flex-col items-center">
+            <div className="relative flex w-[48%] flex-col items-center">
+              <motion.div
+                style={{ opacity: wxGlowOp }}
+                className="pointer-events-none absolute -inset-4 rounded-2xl border border-[#e8b84b]/25"
+                aria-hidden="true"
+              />
               <p className="mb-2 font-mono text-xs tabular-nums text-[#7a8296]">
                 05 · Off the clock · 3D model
               </p>
@@ -760,7 +792,7 @@ export function HorizontalReel({
                 <div className="ink-card rounded-xl p-5">
                   <p className="font-mono text-xs text-[#7a8296]">Cameras and garage</p>
                   <p className="mt-2 text-sm leading-relaxed text-[#a3a9b8]">
-                    Sony DSC-WX150 &amp; W110 · Activa 6G · Classic 350 · CB350 RS
+                    Sony DSC-WX150 &amp; W110 · Activa 6G · Classic 350
                   </p>
                 </div>
               </div>
@@ -770,11 +802,15 @@ export function HorizontalReel({
           {/* PANEL 06 — Contact */}
           <section
             ref={(el) => { panelRefs.current[6] = el }}
-            className="flex h-full w-[72vw] shrink-0 flex-col justify-center px-16 py-24"
+            className="relative flex h-full w-[72vw] shrink-0 flex-col justify-center px-16 py-24"
           >
+            <motion.div
+              style={{ scaleX: contactLineScale, transformOrigin: 'left center' }}
+              className="pointer-events-none mb-8 h-px w-24 bg-[#e8b84b]"
+            />
             <p className="font-mono text-xs tabular-nums text-[#7a8296]">06 · Contact</p>
             <h2 className="mt-3 text-5xl font-medium leading-[1.05] tracking-[-0.03em] text-[#eef0f5] xl:text-6xl">
-              Get in touch
+              Let’s talk shop
             </h2>
             <p className="mt-4 max-w-md text-sm text-[#a3a9b8]">
               Reach out directly on any link below, or press a shortcut key.
@@ -862,6 +898,13 @@ export function HorizontalReel({
             </div>
           </section>
         </motion.div>
+
+        {/* Launch tire-smoke & exhaust sweep crossing the viewport right as scrolling begins */}
+        <motion.div
+          style={{ x: smokeX, opacity: smokeOp }}
+          className="pointer-events-none fixed inset-y-0 left-0 z-40 w-[55vw] bg-gradient-to-r from-transparent via-[#eef0f5]/18 to-transparent blur-3xl"
+          aria-hidden="true"
+        />
 
         {/* Bottom hairline mini-car scrubber (single amber fill) */}
         <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 bg-gradient-to-t from-[#0b0d14] via-[#0b0d14]/88 to-transparent px-8 pb-4 pt-4">

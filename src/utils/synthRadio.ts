@@ -126,6 +126,52 @@ class MidnightSynthRadio {
     }
   }
 
+  /** Soft low gear-shift thump (fires only when user turned Audio ON) */
+  public playShiftBoom() {
+    if (!this.isPlaying || !this.ctx || !this.masterGain || this.ctx.state !== 'running') return
+    const now = this.ctx.currentTime
+    const osc = this.ctx.createOscillator()
+    const env = this.ctx.createGain()
+    osc.type = 'sine'
+    osc.frequency.setValueAtTime(118, now)
+    osc.frequency.exponentialRampToValueAtTime(42, now + 0.14)
+    env.gain.setValueAtTime(0.0001, now)
+    env.gain.exponentialRampToValueAtTime(0.28, now + 0.015)
+    env.gain.exponentialRampToValueAtTime(0.0001, now + 0.2)
+    osc.connect(env)
+    env.connect(this.masterGain)
+    osc.start(now)
+    osc.stop(now + 0.22)
+  }
+
+  /** Subtle launch tire-whoosh sweep leaving the hero (Audio ON only) */
+  public playLaunchWhoosh() {
+    if (!this.isPlaying || !this.ctx || !this.masterGain || this.ctx.state !== 'running') return
+    const now = this.ctx.currentTime
+    const len = Math.floor(this.ctx.sampleRate * 0.42)
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate)
+    const data = buf.getChannelData(0)
+    for (let i = 0; i < len; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI)
+    }
+    const src = this.ctx.createBufferSource()
+    src.buffer = buf
+    const filter = this.ctx.createBiquadFilter()
+    filter.type = 'bandpass'
+    filter.frequency.setValueAtTime(240, now)
+    filter.frequency.exponentialRampToValueAtTime(980, now + 0.18)
+    filter.frequency.exponentialRampToValueAtTime(320, now + 0.42)
+    filter.Q.value = 1.6
+    const env = this.ctx.createGain()
+    env.gain.setValueAtTime(0.001, now)
+    env.gain.linearRampToValueAtTime(0.18, now + 0.08)
+    env.gain.exponentialRampToValueAtTime(0.0001, now + 0.42)
+    src.connect(filter)
+    filter.connect(env)
+    env.connect(this.masterGain)
+    src.start(now)
+  }
+
   public get active() {
     return this.isPlaying
   }
