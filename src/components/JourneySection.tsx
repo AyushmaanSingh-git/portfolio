@@ -94,23 +94,34 @@ export function JourneySection({ isNight }: JourneySectionProps) {
                   {VIDEO_ASSETS.journeyBg ? (
                     <video
                       src={VIDEO_ASSETS.journeyBg}
-                      poster="/images/journey-bg-pixel.jpg"
+                      poster={isNight ? '/images/journey-bg-night-pixel.jpg' : '/images/journey-bg-pixel.jpg'}
                       autoPlay loop muted playsInline
                       className="h-full w-full object-cover object-bottom"
                     />
                   ) : (
-                    <img
-                      src="/images/journey-bg-pixel.jpg"
-                      alt="Sunset Japanese coastal highway pixel art"
-                      className="pixelated h-full w-full object-cover object-bottom"
-                    />
+                    <>
+                      <img
+                        src="/images/journey-bg-pixel.jpg"
+                        alt="Sunset Japanese coastal highway pixel art"
+                        className={`pixelated absolute inset-0 h-full w-full object-cover object-bottom transition-opacity duration-500 ${
+                          isNight ? 'opacity-0' : 'opacity-100'
+                        }`}
+                      />
+                      <img
+                        src="/images/journey-bg-night-pixel.jpg"
+                        alt="Midnight Japanese coastal highway pixel art"
+                        className={`pixelated absolute inset-0 h-full w-full object-cover object-bottom transition-opacity duration-500 ${
+                          isNight ? 'opacity-100' : 'opacity-0'
+                        }`}
+                      />
+                    </>
                   )}
                   <DynamicSkyLayer isNight={isNight} variant="journey" />
                 </motion.div>
 
                 <motion.div
                   style={{ left: carLeft }}
-                  className="pointer-events-none absolute bottom-[9.5%] z-20 w-[26%] min-w-[92px] -translate-x-1/2"
+                  className="pointer-events-none absolute bottom-[15%] z-20 w-[26%] min-w-[92px] -translate-x-1/2"
                 >
                   <JdmCarRig
                     moving={moving}
