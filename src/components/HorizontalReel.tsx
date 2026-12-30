@@ -139,7 +139,8 @@ export function HorizontalReel({
   const prevProgressRef = useRef(0)
   const lastStepTimeRef = useRef(0)
   const lastWheelDirRef = useRef<1 | -1 | 0>(0)
-  const lastAbsDeltaRef = useRef(0)
+  const scrollAccumRef = useRef(0)
+  const wheelIdleTimerRef = useRef<number | null>(null)
   const moveTimer = useRef<number | null>(null)
   const animControlsRef = useRef<ReturnType<typeof animate> | null>(null)
 
@@ -306,6 +307,7 @@ export function HorizontalReel({
   useEffect(() => {
     return () => {
       if (moveTimer.current) window.clearTimeout(moveTimer.current)
+      if (wheelIdleTimerRef.current) window.clearTimeout(wheelIdleTimerRef.current)
       animControlsRef.current?.stop()
     }
   }, [])
@@ -316,17 +318,19 @@ export function HorizontalReel({
       const from = stopIdxRef.current
       if (clamped === from && !opts?.forceIgnition) return
 
-      // Context-matched audio: starter motor on launch, true progressive gears 1..7 inside Gearbox,
-      // subtle mechanical tick on normal page snaps (never spams loud revs).
-      if (opts?.forceIgnition || (from === 0 && clamped > 0)) {
+      const movingForward = clamped > from
+
+      // Context-matched audio ONLY moving forward — scrolling back stays completely quiet
+      // (no gear sound, no rev, no ignition on reverse!).
+      if (opts?.forceIgnition || (from === 0 && movingForward)) {
         synthRadio.playIgnition({ force: opts?.forceIgnition })
-      } else if (clamped >= 3 && clamped <= 9) {
+      } else if (movingForward && clamped >= 3 && clamped <= 9) {
         synthRadio.playGearShift(clamped - 3)
-      } else if (clamped === 11) {
+      } else if (movingForward && clamped === 11) {
         synthRadio.playOverdriveRev()
-      } else if (clamped === TOTAL_STOPS - 1) {
+      } else if (movingForward && clamped === TOTAL_STOPS - 1) {
         synthRadio.playGearIdle()
-      } else {
+      } else if (movingForward) {
         synthRadio.playUiTick()
       }
 
@@ -343,12 +347,12 @@ export function HorizontalReel({
 
       stopIdxRef.current = clamped
       setStopIdx(clamped)
-      setCarDir(clamped >= from ? 1 : -1)
+      setCarDir(movingForward ? 1 : -1)
       setBurstKey((k) => k + 1)
 
       const isGearShift = from >= 3 && from <= 9 && clamped >= 3 && clamped <= 9
       const isHoodReveal = (from === 10 && clamped === 11) || (from === 11 && clamped === 10)
-      const duration = isHoodReveal ? 1.0 : isGearShift ? 0.42 : from === 0 ? 0.78 : 0.68
+      const duration = isHoodReveal ? 1.15 : isGearShift ? 0.62 : from === 0 ? 0.88 : 0.82
 
       animControlsRef.current?.stop()
       animControlsRef.current = animate(reelProgressMV, progressForStop(clamped), {
@@ -375,8 +379,7 @@ export function HorizontalReel({
     [goToStop, maxGearIdx],
   )
 
-  // Reliable 1-scroll = 1-stop stepper: NEVER deadlocks on trackpad inertia tails,
-  // allows consecutive scrolls, rapid direction flips, and crisp ratchet paging.
+  // Weighted 1-scroll = strictly 1-stop stepper with hard cooldown (fast flick NEVER skips 3 gears!)
   useEffect(() => {
     const onWheel = (e: WheelEvent) => {
       if (!window.matchMedia('(min-width: 1024px)').matches) return
@@ -392,21 +395,29 @@ export function HorizontalReel({
       const now = performance.now()
       const elapsed = now - lastStepTimeRef.current
       const inGearbox = stopIdxRef.current >= 3 && stopIdxRef.current <= 9
-      const minCooldown = inGearbox ? 250 : 380
+      const lockMs = inGearbox ? 780 : 880
+      const stepThreshold = 90
 
-      const dirChanged = lastWheelDirRef.current !== 0 && dir !== lastWheelDirRef.current
-      const isNewPeak = absDelta > lastAbsDeltaRef.current * 1.4 && absDelta >= 18
-      const cooldownDone = elapsed >= minCooldown
+      // Reset accumulator if user pauses briefly or switches direction
+      if (lastWheelDirRef.current !== 0 && dir !== lastWheelDirRef.current) {
+        scrollAccumRef.current = 0
+      }
+      if (wheelIdleTimerRef.current) window.clearTimeout(wheelIdleTimerRef.current)
+      wheelIdleTimerRef.current = window.setTimeout(() => {
+        scrollAccumRef.current = 0
+      }, 220)
 
-      lastAbsDeltaRef.current = absDelta
+      // Hard lock: ignore fast flick spikes & inertia during the step cooldown
+      const dirFlipReady = lastWheelDirRef.current !== 0 && dir !== lastWheelDirRef.current && elapsed >= 340
+      if (elapsed < lockMs && !dirFlipReady) {
+        return
+      }
 
-      const shouldStep =
-        (dirChanged && elapsed >= 120) ||
-        (isNewPeak && elapsed >= 220) ||
-        (cooldownDone && (absDelta >= 26 || elapsed >= 720))
+      scrollAccumRef.current += absDelta
+      // Wait until deliberate scroll distance accumulates (so brushing trackpad does nothing)
+      if (scrollAccumRef.current < stepThreshold && absDelta < 75) return
 
-      if (!shouldStep) return
-
+      scrollAccumRef.current = 0
       lastStepTimeRef.current = now
       lastWheelDirRef.current = dir
       goToStop(stopIdxRef.current + dir)
@@ -582,7 +593,7 @@ export function HorizontalReel({
                     onClick={onToggleStartAtVerse}
                     className="flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-xs text-[#eef0f5] transition-colors hover:bg-[#1a1e28]"
                   >
-                    <span className="truncate text-[#a3a9b8]">Start @ 0:27 (verse)</span>
+                    <span className="truncate text-[#a3a9b8]">Start @ 0:24</span>
                     <span className={`font-mono ${startAtVerse ? 'text-[#e8b84b]' : 'text-[#7a8296]'}`}>
                       {startAtVerse ? 'ON' : 'OFF'}
                     </span>

@@ -6,11 +6,11 @@
  * - Background music: built-in midnight synth drone by default, OR drop your own legally
  *   obtained MP3 into `public/audio/six-days.mp3` (gitignored!) and set CUSTOM_MUSIC_URL below,
  *   OR pick a local MP3 right in the Audio menu via `loadLocalTrack(file)`.
- *   `CUSTOM_MUSIC_START_SEC` cues directly to "At the starting of the week" (0:27.1).
+ *   `CUSTOM_MUSIC_START_SEC` cues directly to 0:24 in Six Days.
  */
 
 export const CUSTOM_MUSIC_URL: string | null = null // e.g. '/audio/six-days.mp3'
-export const CUSTOM_MUSIC_START_SEC = 27.1 // "At the starting of the week" cue in Six Days
+export const CUSTOM_MUSIC_START_SEC = 24.0 // Starts at 0:24 in Six Days
 
 const SFX_PATHS = {
   ignition: '/audio/ignition.mp3',
@@ -143,7 +143,7 @@ class PortfolioAudioEngine {
       this.customAudio = new Audio()
       this.customAudio.preload = 'auto'
       this.customAudio.volume = this.baseMusicVolume
-      // Loop back directly to the start cue (0:27.1 for Six Days!)
+      // Loop back directly to the start cue (0:24 for Six Days)
       this.customAudio.addEventListener('ended', () => {
         if (!this.customAudio || !this.musicOn) return
         this.seekToCue(this.customAudio)
