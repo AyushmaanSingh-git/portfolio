@@ -18,6 +18,7 @@ import { FloatingDock } from './components/FloatingDock'
 import { ProjectModal, AskDrawer, ResumeModal } from './components/Overlays'
 import { SonyWx150Viewer } from './components/SonyWx150Viewer'
 import { CameraCaptureModal } from './components/CameraCaptureModal'
+import { SpotifyMiniPlayer } from './components/SpotifyMiniPlayer'
 
 export default function App() {
   const [isNight, setIsNight] = useState(true)
@@ -207,6 +208,7 @@ export default function App() {
         <AskDrawer open={askOpen} onClose={() => setAskOpen(false)} />
         <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
         <CameraCaptureModal open={cameraOpen} onClose={() => setCameraOpen(false)} />
+        <SpotifyMiniPlayer />
       </div>
     </MotionConfig>
   )
