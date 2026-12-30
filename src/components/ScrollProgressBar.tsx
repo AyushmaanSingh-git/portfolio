@@ -1,6 +1,6 @@
 import { motion, useScroll, useSpring } from 'framer-motion'
 
-/** Hair-thin golden-to-crimson scroll progress gauge at the very top edge */
+/** Thin amber scroll progress indicator at the top edge on mobile */
 export function ScrollProgressBar() {
   const { scrollYProgress } = useScroll()
   const scaleX = useSpring(scrollYProgress, {
@@ -12,7 +12,7 @@ export function ScrollProgressBar() {
   return (
     <motion.div
       style={{ scaleX }}
-      className="no-print pointer-events-none fixed left-0 right-0 top-0 z-[60] h-[3px] origin-left bg-gradient-to-r from-[#3165ad] via-[#ffc93c] to-[#e04f6e]"
+      className="no-print pointer-events-none fixed left-0 right-0 top-0 z-[60] h-0.5 origin-left bg-[#e8b84b]"
       aria-hidden="true"
     />
   )

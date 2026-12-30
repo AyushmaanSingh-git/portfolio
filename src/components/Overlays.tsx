@@ -2,9 +2,6 @@ import { useState, type FormEvent } from 'react'
 import { X, ArrowUpRight, Printer, Send, CheckCircle2, Code2 } from 'lucide-react'
 import { PORTFOLIO, type ProjectItem } from '../data/portfolio'
 
-/* -------------------------------------------------------------------------- */
-/*  1. Project Spec Sheet Modal                                               */
-/* -------------------------------------------------------------------------- */
 export function ProjectModal({
   project,
   onClose,
@@ -15,64 +12,52 @@ export function ProjectModal({
   if (!project) return null
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#060814]/80 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#07080d]/82 p-4 backdrop-blur-md"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={`${project.title} details`}
     >
       <div
-        className="card-offset relative max-h-[90svh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-[#141938] p-6 sm:p-8"
+        className="ink-card relative max-h-[90svh] w-full max-w-2xl overflow-y-auto rounded-2xl p-6 sm:p-8"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-4 top-4 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/5 text-[#f7f3e8] transition hover:bg-white/15"
+          className="absolute right-4 top-4 flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#eef0f5]/12 text-[#a3a9b8] transition-colors hover:text-[#eef0f5]"
           aria-label="Close modal"
         >
-          <X className="h-4 w-4" />
+          <X className="h-4 w-4" strokeWidth={1.5} />
         </button>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-[#ffc93c] px-3 py-1 font-mono text-[10px] font-extrabold text-[#0d1026]">
-            {project.code}
-          </span>
-          <span className="rounded-full border border-white/20 px-3 py-1 font-mono text-[10px] font-bold text-[#d5daeb]">
-            {project.category} · {project.year}
-          </span>
+        <div className="flex flex-wrap items-center gap-3 font-mono text-xs tabular-nums text-[#7a8296]">
+          <span className="text-[#e8b84b]">{project.code}</span>
+          <span>{project.category} · {project.year}</span>
         </div>
 
-        <h3 className="mt-4 font-display text-3xl font-bold tracking-tight text-[#f7f3e8]">
+        <h3 className="mt-3 text-2xl font-medium tracking-[-0.02em] text-[#eef0f5] sm:text-3xl">
           {project.title}
         </h3>
-        <p className="mt-2 text-sm text-[#ffc93c]">{project.role}</p>
-        <p className="mt-4 text-[15px] leading-relaxed text-[#cfd4e6]">{project.summary}</p>
+        <p className="mt-1 text-sm text-[#a3a9b8]">{project.role}</p>
+        <p className="mt-4 text-sm leading-relaxed text-[#a3a9b8]">{project.summary}</p>
 
-        {/* Dyno-style spec metrics */}
         <div className="mt-6 grid grid-cols-3 gap-3">
           {project.metrics.map((m) => (
-            <div
-              key={m.label}
-              className="rounded-2xl border border-white/15 bg-[#0d1026]/80 p-3 text-center"
-            >
-              <p className="font-mono text-[10px] uppercase tracking-wider text-[#9aa3c2]">
-                {m.label}
-              </p>
-              <p className="mt-1 font-mono text-base font-extrabold text-[#f7f3e8] sm:text-lg">
+            <div key={m.label} className="rounded-xl border border-[#eef0f5]/8 bg-[#0b0d14] p-3">
+              <p className="font-mono text-xs text-[#7a8296]">{m.label}</p>
+              <p className="mt-1 font-mono text-base font-medium tabular-nums text-[#eef0f5]">
                 {m.value}
               </p>
             </div>
           ))}
         </div>
 
-        <h4 className="mt-6 font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#b8bfd6]">
-          Highlights
-        </h4>
-        <ul className="mt-3 space-y-2 text-sm text-[#dde2f2]">
+        <h4 className="mt-6 font-mono text-xs text-[#7a8296]">Highlights</h4>
+        <ul className="mt-3 space-y-2 text-sm text-[#a3a9b8]">
           {project.highlights.map((h) => (
             <li key={h} className="flex items-start gap-2.5">
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#2fd3b6]" />
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#4cc38a]" strokeWidth={1.5} />
               <span>{h}</span>
             </li>
           ))}
@@ -82,31 +67,31 @@ export function ProjectModal({
           {project.stack.map((tech) => (
             <span
               key={tech}
-              className="rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono text-[11px] font-semibold text-[#cfd4e6]"
+              className="rounded-md border border-[#eef0f5]/10 bg-[#1a1e28] px-2.5 py-1 font-mono text-xs text-[#a3a9b8]"
             >
               {tech}
             </span>
           ))}
         </div>
 
-        <div className="mt-7 flex flex-wrap items-center gap-3 border-t border-white/10 pt-5">
+        <div className="mt-7 flex flex-wrap items-center gap-3 border-t border-[#eef0f5]/8 pt-5">
           <a
             href={project.liveUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#ffc93c] px-5 py-2.5 text-sm font-extrabold text-[#0d1026] transition hover:brightness-105"
+            className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#e8b84b] px-4 text-sm font-medium text-[#0b0d14] transition-opacity hover:opacity-90"
           >
-            <span>Open Live Build</span>
-            <ArrowUpRight className="h-4 w-4" />
+            <span>Open link</span>
+            <ArrowUpRight className="h-4 w-4" strokeWidth={1.5} />
           </a>
           <a
             href={project.repoUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/5 px-5 py-2.5 text-sm font-bold text-[#f7f3e8] transition hover:border-[#f7f3e8]"
+            className="ink-raised inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium text-[#eef0f5] transition-colors hover:border-[#eef0f5]/24"
           >
-            <Code2 className="h-4 w-4" />
-            <span>Source Code</span>
+            <Code2 className="h-4 w-4 text-[#a3a9b8]" strokeWidth={1.5} />
+            <span>Source code</span>
           </a>
         </div>
       </div>
@@ -114,9 +99,6 @@ export function ProjectModal({
   )
 }
 
-/* -------------------------------------------------------------------------- */
-/*  2. Interactive "Ask the Garage" Q&A Drawer                                */
-/* -------------------------------------------------------------------------- */
 interface ChatMsg {
   role: 'assistant' | 'user'
   text: string
@@ -126,7 +108,7 @@ export function AskDrawer({ open, onClose }: { open: boolean; onClose: () => voi
   const [messages, setMessages] = useState<ChatMsg[]>([
     {
       role: 'assistant',
-      text: 'Hey! Ask about Ayushmaan’s links, college, toolkit, or why the JDM aesthetic — projects and experience are currently clean templates ready to fill in later.',
+      text: 'Ask about links, college, toolkit, or hobbies. Projects and experience are template slots ready to fill in later.',
     },
   ])
   const [input, setInput] = useState('')
@@ -137,7 +119,7 @@ export function AskDrawer({ open, onClose }: { open: boolean; onClose: () => voi
     const q = query.toLowerCase()
     const match = PORTFOLIO.faqs.find((f) => f.keywords.some((kw) => q.includes(kw)))
     if (match) return match.answer
-    return 'Great question! Try asking about Ayushmaan’s links, college, toolkit, projects/experience template slots, or after-hours hobbies — or scroll down to Contact.'
+    return 'Try asking about links, college, toolkit, template slots, or hobbies.'
   }
 
   const ask = (question: string) => {
@@ -157,50 +139,46 @@ export function AskDrawer({ open, onClose }: { open: boolean; onClose: () => voi
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#060814]/75 p-3 backdrop-blur-sm sm:items-center sm:p-5"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#07080d]/78 p-3 backdrop-blur-sm sm:items-center sm:p-5"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Ask Ayushmaan"
     >
       <div
-        className="card-offset flex max-h-[82svh] w-full max-w-lg flex-col overflow-hidden rounded-3xl bg-[#141938]"
+        className="ink-card flex max-h-[82svh] w-full max-w-lg flex-col overflow-hidden rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-white/15 px-5 py-4">
-          <div className="flex items-center gap-2.5">
+        <div className="flex items-center justify-between border-b border-[#eef0f5]/8 px-5 py-4">
+          <div className="flex items-center gap-3">
             <img
-              src="/images/avatar-pixel.jpg"
-              alt="Ayushmaan pixel mascot"
-              className="pixelated h-9 w-9 rounded-full border-2 border-[#ffc93c] object-cover"
+              src="/images/avatar.jpg"
+              alt="Ayushmaan Singh"
+              className="h-8 w-8 rounded-full border border-[#eef0f5]/16 object-cover"
             />
             <div>
-              <h3 className="font-display text-base font-bold text-[#f7f3e8]">Ask Ayushmaan</h3>
-              <p className="font-mono text-[10px] text-[#2fd3b6]">● Online · Template</p>
+              <h3 className="text-sm font-medium text-[#eef0f5]">Ask</h3>
+              <p className="font-mono text-xs text-[#7a8296]">Quick answers</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/20 text-[#d5daeb] hover:bg-white/10"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#eef0f5]/12 text-[#a3a9b8] hover:text-[#eef0f5]"
             aria-label="Close Ask drawer"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" strokeWidth={1.5} />
           </button>
         </div>
 
-        {/* Messages */}
         <div className="flex-1 space-y-3 overflow-y-auto p-5">
           {messages.map((m, i) => (
-            <div
-              key={i}
-              className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
-            >
+            <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
               <div
-                className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
+                className={`max-w-[85%] rounded-xl px-4 py-2.5 text-sm leading-relaxed ${
                   m.role === 'user'
-                    ? 'bg-[#ffc93c] font-semibold text-[#0d1026]'
-                    : 'border border-white/15 bg-[#0d1026] text-[#dde2f2]'
+                    ? 'bg-[#e8b84b] font-medium text-[#0b0d14]'
+                    : 'border border-[#eef0f5]/8 bg-[#0b0d14] text-[#a3a9b8]'
                 }`}
               >
                 {m.text}
@@ -208,14 +186,13 @@ export function AskDrawer({ open, onClose }: { open: boolean; onClose: () => voi
             </div>
           ))}
 
-          {/* Quick Prompt Chips */}
           <div className="flex flex-wrap gap-1.5 pt-2">
             {PORTFOLIO.faqs.map((f) => (
               <button
                 key={f.question}
                 type="button"
                 onClick={() => ask(f.question)}
-                className="cursor-pointer rounded-full border border-white/20 bg-white/5 px-3 py-1.5 text-xs font-semibold text-[#d5daeb] transition hover:border-[#ffc93c] hover:text-[#ffc93c]"
+                className="cursor-pointer rounded-lg border border-[#eef0f5]/10 bg-[#1a1e28] px-3 py-1.5 text-xs text-[#a3a9b8] transition-colors hover:border-[#eef0f5]/24 hover:text-[#eef0f5]"
               >
                 {f.question}
               </button>
@@ -223,21 +200,20 @@ export function AskDrawer({ open, onClose }: { open: boolean; onClose: () => voi
           </div>
         </div>
 
-        {/* Input */}
-        <form onSubmit={onSubmit} className="flex items-center gap-2 border-t border-white/15 p-3.5">
+        <form onSubmit={onSubmit} className="flex items-center gap-2 border-t border-[#eef0f5]/8 p-3.5">
           <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask about links, college, toolkit…"
-            className="flex-1 rounded-full border border-white/20 bg-[#0d1026] px-4 py-2.5 text-sm text-[#f7f3e8] placeholder-[#6f789a] outline-none focus:border-[#ffc93c]"
+            placeholder="Ask a question"
+            className="flex-1 rounded-lg border border-[#eef0f5]/12 bg-[#0b0d14] px-3.5 py-2.5 text-sm text-[#eef0f5] placeholder-[#7a8296] outline-none focus:border-[#e8b84b]"
           />
           <button
             type="submit"
-            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[#ffc93c] text-[#0d1026] transition hover:brightness-105"
+            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg bg-[#e8b84b] text-[#0b0d14] transition-opacity hover:opacity-90"
             aria-label="Send question"
           >
-            <Send className="h-4 w-4" />
+            <Send className="h-4 w-4" strokeWidth={1.5} />
           </button>
         </form>
       </div>
@@ -245,85 +221,74 @@ export function AskDrawer({ open, onClose }: { open: boolean; onClose: () => voi
   )
 }
 
-/* -------------------------------------------------------------------------- */
-/*  3. Motorsport Spec-Sheet Resume Modal                                     */
-/* -------------------------------------------------------------------------- */
 export function ResumeModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   if (!open) return null
   const r = PORTFOLIO.resume
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#060814]/82 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#07080d]/82 p-4 backdrop-blur-md"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="Resume spec sheet"
+      aria-label="Resume"
     >
       <div
-        className="card-offset relative max-h-[90svh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-[#f7f3e8] p-6 text-[#0d1026] sm:p-9"
+        className="relative max-h-[90svh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#eef0f5]/12 bg-[#f5f7fa] p-6 text-[#111827] sm:p-9"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="no-print absolute right-4 top-4 flex items-center gap-2">
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#0d1026] px-3.5 py-2 text-xs font-bold text-[#f7f3e8] transition hover:bg-[#1e2652]"
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-[#111827] px-3.5 text-xs font-medium text-[#f5f7fa]"
           >
-            <Printer className="h-3.5 w-3.5" />
-            Print / PDF
+            <Printer className="h-4 w-4" strokeWidth={1.5} />
+            <span>Print</span>
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-[#0d1026]/20 text-[#0d1026] hover:bg-[#0d1026]/10"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[#111827]/15 text-[#111827] hover:bg-[#111827]/5"
             aria-label="Close resume"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" strokeWidth={1.5} />
           </button>
         </div>
 
-        <p className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-[#b83752]">
-          RESUME // TEMPLATE
-        </p>
-        <h3 className="mt-2 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-          {r.name}
-        </h3>
-        <p className="mt-1 text-sm font-semibold text-[#3165ad]">{r.title}</p>
-        <p className="mt-4 text-sm leading-relaxed text-[#2d3354]">{r.summary}</p>
+        <p className="font-mono text-xs text-[#6b7487]">Resume · Template</p>
+        <h3 className="mt-2 text-3xl font-medium tracking-[-0.025em]">{r.name}</h3>
+        <p className="mt-1 text-sm text-[#4b5565]">{r.title}</p>
+        <p className="mt-4 text-sm leading-relaxed text-[#4b5565]">{r.summary}</p>
 
-        <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold text-[#2d3354]">
-          <a href={`mailto:${PORTFOLIO.brand.email}`} className="underline decoration-[#b83752]">
+        <div className="mt-4 flex flex-wrap gap-2 text-xs text-[#4b5565]">
+          <a href={`mailto:${PORTFOLIO.brand.email}`} className="underline">
             {PORTFOLIO.brand.email}
           </a>
           <span>·</span>
           <span>{PORTFOLIO.brand.location}</span>
           <span>·</span>
-          <a href="https://github.com/AyushmaanSingh-git" target="_blank" rel="noreferrer" className="underline decoration-[#3165ad]">
+          <a href="https://github.com/AyushmaanSingh-git" target="_blank" rel="noreferrer" className="underline">
             GitHub
           </a>
           <span>·</span>
-          <a href="https://www.linkedin.com/in/ayushmaan-singh-73b710301" target="_blank" rel="noreferrer" className="underline decoration-[#3165ad]">
+          <a href="https://www.linkedin.com/in/ayushmaan-singh-73b710301" target="_blank" rel="noreferrer" className="underline">
             LinkedIn
           </a>
         </div>
 
-        <div className="my-6 border-t-2 border-dashed border-[#0d1026]/20" />
+        <div className="my-6 border-t border-[#111827]/10" />
 
-        <h4 className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#0d1026]/65">
-          Experience (Template)
-        </h4>
+        <h4 className="font-mono text-xs text-[#6b7487]">Experience · Template</h4>
         <div className="mt-4 space-y-5">
           {r.experience.map((exp) => (
             <div key={exp.role}>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h5 className="font-display text-lg font-bold">{exp.role}</h5>
-                <span className="font-mono text-xs font-semibold text-[#b83752]">
-                  {exp.period}
-                </span>
+                <h5 className="text-base font-medium">{exp.role}</h5>
+                <span className="font-mono text-xs tabular-nums text-[#6b7487]">{exp.period}</span>
               </div>
-              <p className="text-sm font-semibold text-[#3165ad]">{exp.org}</p>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-[#2d3354]">
+              <p className="text-sm text-[#4b5565]">{exp.org}</p>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-[#4b5565]">
                 {exp.bullets.map((b) => (
                   <li key={b}>{b}</li>
                 ))}
@@ -332,35 +297,25 @@ export function ResumeModal({ open, onClose }: { open: boolean; onClose: () => v
           ))}
         </div>
 
-        <div className="my-6 border-t-2 border-dashed border-[#0d1026]/20" />
+        <div className="my-6 border-t border-[#111827]/10" />
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
           <div>
-            <h4 className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#0d1026]/65">
-              Toolkit
-            </h4>
+            <h4 className="font-mono text-xs text-[#6b7487]">Toolkit</h4>
             <div className="mt-3 flex flex-wrap gap-1.5">
               {r.skills.map((s) => (
-                <span
-                  key={s}
-                  className="rounded-full bg-[#0d1026] px-3 py-1 font-mono text-[11px] font-semibold text-[#f7f3e8]"
-                >
+                <span key={s} className="rounded-md border border-[#111827]/12 bg-white px-2.5 py-1 font-mono text-xs text-[#111827]">
                   {s}
                 </span>
               ))}
             </div>
           </div>
           <div>
-            <h4 className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#0d1026]/65">
-              Off the Clock
-            </h4>
+            <h4 className="font-mono text-xs text-[#6b7487]">Off the clock</h4>
             <div className="mt-3 flex flex-wrap gap-1.5">
-              {r.favoriteCars.map((car) => (
-                <span
-                  key={car}
-                  className="rounded-full border-2 border-[#0d1026] bg-[#ffc93c] px-3 py-1 font-mono text-[11px] font-bold text-[#0d1026]"
-                >
-                  {car}
+              {r.favoriteCars.map((item) => (
+                <span key={item} className="rounded-md border border-[#111827]/12 bg-white px-2.5 py-1 font-mono text-xs text-[#111827]">
+                  {item}
                 </span>
               ))}
             </div>

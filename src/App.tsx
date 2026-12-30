@@ -16,7 +16,6 @@ import { CorkboardSection } from './components/CorkboardSection'
 import { ContactSection } from './components/ContactSection'
 import { FloatingDock } from './components/FloatingDock'
 import { ProjectModal, AskDrawer, ResumeModal } from './components/Overlays'
-import { MascotCompanion } from './components/MascotCompanion'
 import { SonyWx150Viewer } from './components/SonyWx150Viewer'
 import { CameraCaptureModal } from './components/CameraCaptureModal'
 
@@ -108,7 +107,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#0d1026] text-[#f7f3e8]">
+      <div className="min-h-screen bg-[#0b0d14] text-[#eef0f5]">
         {/* Mobile top progress indicator */}
         <div className="lg:hidden">
           <ScrollProgressBar />
@@ -145,10 +144,10 @@ export default function App() {
           <ProcessSection />
           <section className="px-5 py-16">
             <div className="mx-auto max-w-md text-center">
-              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#ff8aa3]">
-                INTERACTIVE 3D · CCD
+              <p className="font-mono text-xs text-[#7a8296]">
+                05 · Interactive 3D
               </p>
-              <h2 className="mt-2 font-display text-3xl font-bold text-[#f7f3e8]">
+              <h2 className="mt-2 text-2xl font-medium tracking-[-0.02em] text-[#eef0f5]">
                 Sony DSC-WX150
               </h2>
               <div className="mt-4">
@@ -161,7 +160,6 @@ export default function App() {
         </main>
 
         <div className="lg:hidden">
-          <MascotCompanion onOpenAsk={() => setAskOpen(true)} />
           <FloatingDock
             activeSection={activeSection}
             onOpenAsk={() => setAskOpen(true)}
