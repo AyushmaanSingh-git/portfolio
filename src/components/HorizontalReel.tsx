@@ -33,6 +33,12 @@ import { DynamicSkyLayer } from './DynamicSkyLayer'
 import { JdmCarRig } from './JdmCarRig'
 import { SonyWx150Viewer } from './SonyWx150Viewer'
 import { AyushmaanHero3D } from './AyushmaanHero3D'
+import {
+  TachRedlineSmashOverlay,
+  CameraFlashBurnOverlay,
+  WarpSpeedLinesOverlay,
+  OdometerHeading,
+} from './ReelShowstoppers'
 import { RpmShifterGauge } from './RpmShifterGauge'
 import { ToolkitGiftStage } from './ToolkitGiftStage'
 
@@ -111,6 +117,9 @@ export function HorizontalReel({
   const [carMoving, setCarMoving] = useState(false)
   const [carDir, setCarDir] = useState<1 | -1>(1)
   const [burstKey, setBurstKey] = useState(0)
+  const [tachBurstKey, setTachBurstKey] = useState(0)
+  const [flashBurstKey, setFlashBurstKey] = useState(0)
+  const [whipKey, setWhipKey] = useState(0)
   const [audioMenuOpen, setAudioMenuOpen] = useState(false)
 
   const [gearFloat, setGearFloat] = useState(0)
@@ -124,9 +133,9 @@ export function HorizontalReel({
 
   const stopIdxRef = useRef(0)
   const prevProgressRef = useRef(0)
-  const animatingRef = useRef(false)
-  const gestureConsumedRef = useRef(false)
-  const wheelQuietTimerRef = useRef<number | null>(null)
+  const lastStepTimeRef = useRef(0)
+  const lastWheelDirRef = useRef<1 | -1 | 0>(0)
+  const lastAbsDeltaRef = useRef(0)
   const moveTimer = useRef<number | null>(null)
   const animControlsRef = useRef<ReturnType<typeof animate> | null>(null)
 
@@ -145,10 +154,14 @@ export function HorizontalReel({
     }
     measure()
     window.addEventListener('resize', measure)
+    window.addEventListener('load', measure)
+    const settleId = window.setTimeout(measure, 350)
     const ro = new ResizeObserver(measure)
     if (reelRef.current) ro.observe(reelRef.current)
     return () => {
       window.removeEventListener('resize', measure)
+      window.removeEventListener('load', measure)
+      window.clearTimeout(settleId)
       ro.disconnect()
     }
   }, [])
@@ -163,11 +176,11 @@ export function HorizontalReel({
     [0, -journeyOffset, -journeyOffset, -toolkitOffset, -toolkitOffset, -maxTranslate],
   )
 
-  // Per-section kinetic scroll choreography (distinct transition per chapter)
-  // #1 Hero -> About: 3D shutter card-flip exit (pivots right seam, swings left side back)
-  const heroScale = useTransform(scrollYProgress, [0, 0.095], [1, 0.92])
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.11], [1, 0.3])
-  const heroRotateY = useTransform(scrollYProgress, [0, 0.095], [0, -18])
+  // Per-section kinetic scroll choreography (distinct showstopper transition per chapter)
+  // #3 Hero -> About: 3D depth warp punch-through paired with radial speed-lines
+  const heroScale = useTransform(scrollYProgress, [0, 0.095], [1, 1.48])
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.075, 0.11], [1, 0.52, 0])
+  const heroRotateY = useTransform(scrollYProgress, [0, 0.095], [0, -14])
   const heroShutterEdgeOp = useTransform(scrollYProgress, [0, 0.025, 0.095], [0, 0.9, 0.25])
   const smokeX = useTransform(scrollYProgress, [0, 0.075], ['100%', '-120%'])
   const smokeOp = useTransform(scrollYProgress, [0, 0.018, 0.05, 0.085], [0, 0.78, 0.52, 0])
@@ -289,7 +302,6 @@ export function HorizontalReel({
   useEffect(() => {
     return () => {
       if (moveTimer.current) window.clearTimeout(moveTimer.current)
-      if (wheelQuietTimerRef.current) window.clearTimeout(wheelQuietTimerRef.current)
       animControlsRef.current?.stop()
     }
   }, [])
@@ -300,7 +312,7 @@ export function HorizontalReel({
       const from = stopIdxRef.current
       if (clamped === from && !opts?.forceIgnition) return
 
-      // Play context-matched real trimmed car SFX
+      // Play context-matched softened car SFX
       if (opts?.forceIgnition || (from === 0 && clamped > 0)) {
         synthRadio.playIgnition({ force: opts?.forceIgnition })
       } else if (clamped === 9 || clamped === 11) {
@@ -311,6 +323,17 @@ export function HorizontalReel({
         synthRadio.playShiftBoom()
       }
 
+      // Trigger one-shot cinematic transition overlays
+      if (clamped !== from) {
+        setWhipKey((k) => k + 1)
+      }
+      if (from < 3 && clamped >= 3 && clamped <= 9) {
+        setTachBurstKey((k) => k + 1) // #1 Full-screen Tachometer Redline Smash-Cut
+      }
+      if ((from < 12 && clamped === 12) || (from > 12 && clamped === 12)) {
+        setFlashBurstKey((k) => k + 1) // #2 Camera-Flash & Film-Burn entering WX150
+      }
+
       stopIdxRef.current = clamped
       setStopIdx(clamped)
       setCarDir(clamped >= from ? 1 : -1)
@@ -318,16 +341,12 @@ export function HorizontalReel({
 
       const isGearShift = from >= 3 && from <= 9 && clamped >= 3 && clamped <= 9
       const isHoodReveal = (from === 10 && clamped === 11) || (from === 11 && clamped === 10)
-      const duration = isHoodReveal ? 1.1 : isGearShift ? 0.48 : from === 0 ? 0.85 : 0.78
+      const duration = isHoodReveal ? 1.0 : isGearShift ? 0.42 : from === 0 ? 0.78 : 0.68
 
-      animatingRef.current = true
       animControlsRef.current?.stop()
       animControlsRef.current = animate(reelProgressMV, progressForStop(clamped), {
         duration,
         ease: [0.22, 1, 0.36, 1],
-        onComplete: () => {
-          animatingRef.current = false
-        },
       })
     },
     [progressForStop, reelProgressMV],
@@ -349,7 +368,8 @@ export function HorizontalReel({
     [goToStop, maxGearIdx],
   )
 
-  // Strict 1 scroll gesture = 1 page/gear stop (handles MacBook trackpad inertia!)
+  // Reliable 1-scroll = 1-stop stepper: NEVER deadlocks on trackpad inertia tails,
+  // allows consecutive scrolls, rapid direction flips, and crisp ratchet paging.
   useEffect(() => {
     const onWheel = (e: WheelEvent) => {
       if (!window.matchMedia('(min-width: 1024px)').matches) return
@@ -357,18 +377,31 @@ export function HorizontalReel({
 
       e.preventDefault()
 
-      // Keep gesture locked until trackpad inertia settles for 180ms
-      if (wheelQuietTimerRef.current) window.clearTimeout(wheelQuietTimerRef.current)
-      wheelQuietTimerRef.current = window.setTimeout(() => {
-        gestureConsumedRef.current = false
-      }, 180)
-
       const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX
-      if (Math.abs(delta) < 6) return
-      if (gestureConsumedRef.current || animatingRef.current) return
+      const absDelta = Math.abs(delta)
+      if (absDelta < 4) return
 
-      gestureConsumedRef.current = true
-      const dir = delta > 0 ? 1 : -1
+      const dir: 1 | -1 = delta > 0 ? 1 : -1
+      const now = performance.now()
+      const elapsed = now - lastStepTimeRef.current
+      const inGearbox = stopIdxRef.current >= 3 && stopIdxRef.current <= 9
+      const minCooldown = inGearbox ? 250 : 380
+
+      const dirChanged = lastWheelDirRef.current !== 0 && dir !== lastWheelDirRef.current
+      const isNewPeak = absDelta > lastAbsDeltaRef.current * 1.4 && absDelta >= 18
+      const cooldownDone = elapsed >= minCooldown
+
+      lastAbsDeltaRef.current = absDelta
+
+      const shouldStep =
+        (dirChanged && elapsed >= 120) ||
+        (isNewPeak && elapsed >= 220) ||
+        (cooldownDone && (absDelta >= 26 || elapsed >= 720))
+
+      if (!shouldStep) return
+
+      lastStepTimeRef.current = now
+      lastWheelDirRef.current = dir
       goToStop(stopIdxRef.current + dir)
     }
 
@@ -704,9 +737,11 @@ export function HorizontalReel({
             className="relative z-10 flex h-full w-[66vw] shrink-0 flex-col justify-center border-r border-[#eef0f5]/8 bg-[#0b0d14] px-16 py-24"
           >
             <p className="font-mono text-xs tabular-nums text-[#7a8296]">01 · About</p>
-            <h2 className="mt-3 text-4xl font-medium tracking-[-0.025em] text-[#eef0f5] xl:text-5xl">
-              Build first, skip the fluff
-            </h2>
+            <OdometerHeading active={activeChapter === 1} className="mt-3">
+              <h2 className="text-4xl font-medium tracking-[-0.025em] text-[#eef0f5] xl:text-5xl">
+                Build first, skip the fluff
+              </h2>
+            </OdometerHeading>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-[#a3a9b8]">
               I’d rather ship the fix than complain about the workflow. First-year B.Tech CSE at Graphic Era — bouncing between C, Python, SwiftUI, sensors, and old Sony CCDs.
             </p>
@@ -763,9 +798,11 @@ export function HorizontalReel({
             <div className="flex items-end justify-between gap-6">
               <div>
                 <p className="font-mono text-xs tabular-nums text-[#7a8296]">02 · Selected work</p>
-                <h2 className="mt-2 text-4xl font-medium tracking-[-0.025em] text-[#eef0f5] xl:text-5xl">
-                  Works
-                </h2>
+                <OdometerHeading active={activeChapter === 2} className="mt-2">
+                  <h2 className="text-4xl font-medium tracking-[-0.025em] text-[#eef0f5] xl:text-5xl">
+                    Works
+                  </h2>
+                </OdometerHeading>
               </div>
               <div className="flex items-center gap-1 rounded-lg border border-[#eef0f5]/8 bg-[#11141c] p-1">
                 {PORTFOLIO.work.categories.map((cat) => (
@@ -789,13 +826,24 @@ export function HorizontalReel({
               style={{ rotateY: workTilt, transformPerspective: 1200 }}
               className="mt-10 grid grid-cols-12 items-start gap-10"
             >
-              <div className="col-span-7 divide-y divide-[#eef0f5]/8 border-t border-b border-[#eef0f5]/8">
+              <div className="col-span-7 divide-y divide-[#eef0f5]/8 border-t border-b border-[#eef0f5]/8 [perspective:1000px]">
                 {filteredProjects.map((project, idx) => {
                   const isHov = hoveredWork?.id === project.id
                   return (
-                    <button
+                    <motion.button
                       key={project.id}
                       type="button"
+                      initial={false}
+                      animate={
+                        activeChapter === 2
+                          ? { opacity: 1, x: 0, rotateY: 0 }
+                          : { opacity: 0.35, x: -24, rotateY: -14 }
+                      }
+                      transition={{
+                        duration: 0.44,
+                        delay: activeChapter === 2 ? idx * 0.05 : 0,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
                       onMouseEnter={() => setHoveredWork(project)}
                       onClick={() => onSelectProject(project)}
                       className="flex w-full cursor-pointer items-center justify-between py-4 text-left transition-colors duration-150"
@@ -812,7 +860,7 @@ export function HorizontalReel({
                         <span className="text-xs text-[#7a8296]">{project.category}</span>
                         <ArrowUpRight className={`h-4 w-4 transition-colors duration-150 ${isHov ? 'text-[#e8b84b]' : 'text-[#7a8296]'}`} strokeWidth={1.5} />
                       </div>
-                    </button>
+                    </motion.button>
                   )
                 })}
               </div>
@@ -822,7 +870,21 @@ export function HorizontalReel({
                   const p = hoveredWork ?? filteredProjects[0]
                   if (!p) return null
                   return (
-                    <div className="ink-card rounded-2xl p-6">
+                    <motion.div
+                      key={p.id}
+                      initial={{ opacity: 0.72, y: 8, rotateY: 6 }}
+                      animate={{ opacity: 1, y: 0, rotateY: 0 }}
+                      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                      className="ink-card relative overflow-hidden rounded-2xl p-6"
+                    >
+                      <motion.div
+                        key={`sheen-${p.id}`}
+                        initial={{ x: '-140%' }}
+                        animate={{ x: '240%' }}
+                        transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
+                        className="pointer-events-none absolute inset-y-0 left-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-[#e8b84b]/12 to-transparent"
+                        aria-hidden="true"
+                      />
                       <div className="flex items-center justify-between font-mono text-xs tabular-nums text-[#7a8296]">
                         <span>{p.status}</span>
                         <span>{p.year}</span>
@@ -844,7 +906,7 @@ export function HorizontalReel({
                         <span>Open spec sheet</span>
                         <ArrowUpRight className="h-4 w-4" strokeWidth={1.5} />
                       </button>
-                    </div>
+                    </motion.div>
                   )
                 })()}
               </div>
@@ -862,9 +924,11 @@ export function HorizontalReel({
                   <p className="font-mono text-xs tabular-nums text-[#7a8296]">
                     03 · {PORTFOLIO.journey.eyebrow}
                   </p>
-                  <h2 className="mt-2 text-4xl font-medium tracking-[-0.025em] text-[#eef0f5] xl:text-5xl">
-                    Milestones in seven gears
-                  </h2>
+                  <OdometerHeading active={activeChapter === 3} className="mt-2">
+                    <h2 className="text-4xl font-medium tracking-[-0.025em] text-[#eef0f5] xl:text-5xl">
+                      Milestones in seven gears
+                    </h2>
+                  </OdometerHeading>
                   <p className="mt-1.5 text-sm text-[#a3a9b8]">
                     Scroll to drive from 1st gear through Overdrive
                   </p>
@@ -1075,9 +1139,11 @@ export function HorizontalReel({
 
             <div className="w-[52%] max-w-lg space-y-5">
               <div>
-                <h2 className="text-4xl font-medium tracking-[-0.025em] text-[#eef0f5]">
-                  Outside of coursework
-                </h2>
+                <OdometerHeading active={activeChapter === 5}>
+                  <h2 className="text-4xl font-medium tracking-[-0.025em] text-[#eef0f5]">
+                    Outside of coursework
+                  </h2>
+                </OdometerHeading>
                 <p className="mt-2 text-sm text-[#a3a9b8]">
                   Between Dehradun and Varanasi — compact cameras, playlists, cinema, and scale cars.
                 </p>
@@ -1126,9 +1192,11 @@ export function HorizontalReel({
               className="pointer-events-none mb-8 h-px w-24 bg-[#e8b84b]"
             />
             <p className="font-mono text-xs tabular-nums text-[#7a8296]">06 · Contact</p>
-            <h2 className="mt-3 text-5xl font-medium leading-[1.05] tracking-[-0.03em] text-[#eef0f5] xl:text-6xl">
-              Let’s talk shop
-            </h2>
+            <OdometerHeading active={activeChapter === 6} className="mt-3">
+              <h2 className="text-5xl font-medium leading-[1.05] tracking-[-0.03em] text-[#eef0f5] xl:text-6xl">
+                Let’s talk shop
+              </h2>
+            </OdometerHeading>
             <p className="mt-4 max-w-md text-sm text-[#a3a9b8]">
               Reach out directly on any link below, or press a shortcut key.
             </p>
@@ -1222,6 +1290,11 @@ export function HorizontalReel({
           className="pointer-events-none fixed inset-y-0 left-0 z-40 w-[55vw] bg-gradient-to-r from-transparent via-[#eef0f5]/18 to-transparent blur-3xl"
           aria-hidden="true"
         />
+
+        {/* #1, #2, #3, #5 Showstopper Cinematic Transition Overlays */}
+        <WarpSpeedLinesOverlay progress={scrollYProgress} whipKey={whipKey} whipDir={carDir} />
+        <TachRedlineSmashOverlay burstKey={tachBurstKey} />
+        <CameraFlashBurnOverlay burstKey={flashBurstKey} />
 
         {/* Bottom hairline mini-car scrubber (single amber fill) */}
         <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 bg-gradient-to-t from-[#0b0d14] via-[#0b0d14]/88 to-transparent px-8 pb-4 pt-4">

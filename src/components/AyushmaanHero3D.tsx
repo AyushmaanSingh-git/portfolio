@@ -157,6 +157,15 @@ export function AyushmaanHero3D({ compact = false }: AyushmaanHero3DProps) {
             className="absolute bottom-0 left-[-2%] z-10 h-[96%] w-[104%] max-w-none object-cover object-top"
           />
 
+          {/* One-shot diagonal specular sheen sweep on mount */}
+          <motion.div
+            initial={{ x: '-140%' }}
+            animate={{ x: '220%' }}
+            transition={{ duration: 1.05, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-none absolute inset-y-0 left-0 z-20 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-[#eef0f5]/18 to-transparent"
+            aria-hidden="true"
+          />
+
           {/* Soft base fade into the Ink card */}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-20 bg-gradient-to-t from-[#11141c] via-[#11141c]/56 to-transparent" />
           <div className="pointer-events-none absolute bottom-4 left-4 z-30 font-mono text-xs text-[#a3a9b8]">
