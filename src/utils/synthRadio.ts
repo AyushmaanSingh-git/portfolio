@@ -1,26 +1,38 @@
 /**
  * Portfolio Audio Engine:
- * - Real trimmed car SFX from `/public/audio/*.mp3` (ignition, shift-blip, overdrive-rev, gear-idle).
+ * - Authentic starter-motor `ignition.mp3` (first seconds of user's supercar clip).
+ * - Progressive 7-gear upshift clips `gear-1.mp3` .. `gear-7.mp3` (played in order inside Gearbox).
+ * - Subtle tactile dashboard detent tick (`playUiTick`) for normal page snaps (no rev spam).
  * - Background music: built-in midnight synth drone by default, OR drop your own legally
  *   obtained MP3 into `public/audio/six-days.mp3` (gitignored!) and set CUSTOM_MUSIC_URL below,
  *   OR pick a local MP3 right in the Audio menu via `loadLocalTrack(file)`.
+ *   `CUSTOM_MUSIC_START_SEC` cues directly to "At the starting of the week" (0:27.1).
  */
 
 export const CUSTOM_MUSIC_URL: string | null = null // e.g. '/audio/six-days.mp3'
+export const CUSTOM_MUSIC_START_SEC = 27.1 // "At the starting of the week" cue in Six Days
 
 const SFX_PATHS = {
   ignition: '/audio/ignition.mp3',
-  shift: '/audio/shift-blip.mp3',
   overdrive: '/audio/overdrive-rev.mp3',
   idle: '/audio/gear-idle.mp3',
+  gear1: '/audio/gear-1.mp3',
+  gear2: '/audio/gear-2.mp3',
+  gear3: '/audio/gear-3.mp3',
+  gear4: '/audio/gear-4.mp3',
+  gear5: '/audio/gear-5.mp3',
+  gear6: '/audio/gear-6.mp3',
+  gear7: '/audio/gear-7.mp3',
 } as const
 
 type SfxKey = keyof typeof SFX_PATHS
+const GEAR_KEYS: SfxKey[] = ['gear1', 'gear2', 'gear3', 'gear4', 'gear5', 'gear6', 'gear7']
 
 export interface AudioSnapshot {
   musicOn: boolean
   sfxOn: boolean
   trackName: string
+  startAtVerse: boolean
 }
 
 class PortfolioAudioEngine {
@@ -32,6 +44,7 @@ class PortfolioAudioEngine {
   private musicOn = false
   private sfxOn = false
   private sfxExplicitlyMuted = false
+  private startAtVerse = true
 
   private customAudio: HTMLAudioElement | null = null
   private customObjectUrl: string | null = null
@@ -40,6 +53,7 @@ class PortfolioAudioEngine {
   private readonly baseMusicVolume = 0.22
 
   private sfxClips: Partial<Record<SfxKey, HTMLAudioElement>> = {}
+  private activeGearKey: SfxKey | null = null
   private listeners = new Set<(snap: AudioSnapshot) => void>()
 
   // Dreamy late-night Japanese city-pop / synthwave fallback (Fmaj7 -> Em7 -> Dm7 -> Cmaj9)
@@ -68,6 +82,7 @@ class PortfolioAudioEngine {
       musicOn: this.musicOn,
       sfxOn: this.sfxOn,
       trackName: this.customTrackName,
+      startAtVerse: this.startAtVerse,
     }
   }
 
@@ -99,16 +114,46 @@ class PortfolioAudioEngine {
     })
   }
 
+  private getStartOffset(): number {
+    return this.startAtVerse ? CUSTOM_MUSIC_START_SEC : 0
+  }
+
+  private seekToCue(audio: HTMLAudioElement) {
+    const target = this.getStartOffset()
+    const apply = () => {
+      try {
+        if (target > 0 && Number.isFinite(audio.duration) && audio.duration > target + 2) {
+          audio.currentTime = target
+        } else {
+          audio.currentTime = 0
+        }
+      } catch {
+        // ignore seek before metadata
+      }
+    }
+    if (audio.readyState >= 1) {
+      apply()
+    } else {
+      audio.addEventListener('loadedmetadata', apply, { once: true })
+    }
+  }
+
   private ensureCustomAudio(url: string) {
     if (!this.customAudio) {
       this.customAudio = new Audio()
-      this.customAudio.loop = true
       this.customAudio.preload = 'auto'
       this.customAudio.volume = this.baseMusicVolume
+      // Loop back directly to the start cue (0:27.1 for Six Days!)
+      this.customAudio.addEventListener('ended', () => {
+        if (!this.customAudio || !this.musicOn) return
+        this.seekToCue(this.customAudio)
+        void this.customAudio.play().catch(() => {})
+      })
     }
     if (this.customAudio.getAttribute('data-src') !== url) {
       this.customAudio.src = url
       this.customAudio.setAttribute('data-src', url)
+      this.seekToCue(this.customAudio)
     }
   }
 
@@ -178,7 +223,7 @@ class PortfolioAudioEngine {
     const now = this.ctx.currentTime
     this.masterGain.gain.cancelScheduledValues(now)
     this.masterGain.gain.setValueAtTime(Math.max(this.masterGain.gain.value, 0.0001), now)
-    this.masterGain.gain.exponentialRampToValueAtTime(0.55, now + 0.5)
+    this.masterGain.gain.exponentialRampToValueAtTime(0.45, now + 0.5)
     this.tickSynth()
     if (this.intervalId === null) {
       this.intervalId = window.setInterval(() => this.tickSynth(), 2900)
@@ -200,7 +245,7 @@ class PortfolioAudioEngine {
   private duckMusic(durationMs = 900) {
     if (!this.musicOn) return
     if (this.customAudio) {
-      this.customAudio.volume = 0.1
+      this.customAudio.volume = 0.11
     } else if (this.ctx && this.masterGain) {
       const now = this.ctx.currentTime
       this.masterGain.gain.cancelScheduledValues(now)
@@ -234,7 +279,6 @@ class PortfolioAudioEngine {
         this.customAudio!.volume = this.baseMusicVolume
         await this.customAudio!.play()
       } catch {
-        // Fallback to synth if custom track fails or is blocked
         this.customAudio = null
         this.customTrackName = 'Midnight Synth'
         this.startSynth()
@@ -253,6 +297,15 @@ class PortfolioAudioEngine {
     this.emit()
   }
 
+  public toggleStartAtVerse() {
+    this.startAtVerse = !this.startAtVerse
+    if (this.customAudio) {
+      this.seekToCue(this.customAudio)
+      if (this.musicOn) void this.customAudio.play().catch(() => {})
+    }
+    this.emit()
+  }
+
   /** Toggle BOTH background music and car SFX together with one click. */
   public async toggle(): Promise<boolean> {
     const turnOn = !(this.musicOn || this.sfxOn)
@@ -268,23 +321,23 @@ class PortfolioAudioEngine {
     return false
   }
 
-  /** Load a user-selected local MP3 (e.g. "Six Days.mp3") without uploading it anywhere. */
+  /** Load a user-selected local MP3 (e.g. "Six Days.mp3") locally — jumps right to 0:27.1 if enabled. */
   public async loadLocalTrack(file: File): Promise<void> {
     if (this.customObjectUrl) URL.revokeObjectURL(this.customObjectUrl)
     this.customObjectUrl = URL.createObjectURL(file)
     this.customTrackName = file.name.replace(/\.[^/.]+$/, '').slice(0, 28)
     this.stopSynth()
     this.ensureCustomAudio(this.customObjectUrl)
+    this.seekToCue(this.customAudio!)
     this.ensureSfxClips()
     this.sfxOn = true
     this.sfxExplicitlyMuted = false
     this.musicOn = true
     try {
-      this.customAudio!.currentTime = 0
       this.customAudio!.volume = this.baseMusicVolume
       await this.customAudio!.play()
     } catch {
-      // keep ready for next gesture
+      // ready for next gesture
     }
     this.emit()
   }
@@ -317,32 +370,67 @@ class PortfolioAudioEngine {
             this.emit()
           }
         }).catch(() => {
-          // Autoplay blocked before user gesture; ignore silently
+          // Autoplay blocked before user gesture
         })
       }
     } catch {
-      // ignore playback race errors
+      // ignore playback race
     }
   }
 
-  /** Subtle engine cold-start & rev (soft, refined volume). */
+  /** Authentic starter-motor electrical/mechanical crank + low catch (first 2.4s of supercar clip). */
   public playIgnition(opts?: { force?: boolean }) {
-    this.playClip('ignition', 0.24, 1500, Boolean(opts?.force))
+    this.playClip('ignition', 0.34, 1400, Boolean(opts?.force))
   }
 
-  /** Soft tactile throttle-blip for section snaps & gear changes 1st -> 6th. */
-  public playShiftBoom() {
-    this.playClip('shift', 0.17, 700)
+  /** True progressive gear shifting: 0 -> gear-1.mp3 .. 6 -> gear-7.mp3 (never spams the same clip). */
+  public playGearShift(gearIndex: number) {
+    const idx = Math.max(0, Math.min(GEAR_KEYS.length - 1, gearIndex))
+    const key = GEAR_KEYS[idx]
+    if (this.activeGearKey && this.activeGearKey !== key) {
+      const prev = this.sfxClips[this.activeGearKey]
+      if (prev) prev.pause()
+    }
+    this.activeGearKey = key
+    this.playClip(key, 0.22, 1100)
   }
 
-  /** Refined deeper pull for Overdrive & Supra MKIV hood reveal. */
+  /** Quiet tactile dashboard detent tick for non-Gearbox page snaps. */
+  public playUiTick() {
+    if (!this.sfxOn) return
+    try {
+      this.initContext()
+      if (!this.ctx || this.ctx.state !== 'running') return
+      const now = this.ctx.currentTime
+      const osc = this.ctx.createOscillator()
+      const env = this.ctx.createGain()
+      osc.type = 'triangle'
+      osc.frequency.setValueAtTime(160, now)
+      osc.frequency.exponentialRampToValueAtTime(68, now + 0.04)
+      env.gain.setValueAtTime(0.0001, now)
+      env.gain.exponentialRampToValueAtTime(0.06, now + 0.005)
+      env.gain.exponentialRampToValueAtTime(0.0001, now + 0.05)
+      osc.connect(env)
+      env.connect(this.ctx.destination)
+      osc.start(now)
+      osc.stop(now + 0.06)
+    } catch {
+      // ignore audio context init errors
+    }
+  }
+
+  /** Subtle deep pull for Supra MKIV hood opening wide. */
   public playOverdriveRev() {
     this.playClip('overdrive', 0.2, 1000)
   }
 
-  /** Gentle engine idle-down settle on Contact. */
+  /** Gentle engine idle-down settle arriving on Contact. */
   public playGearIdle() {
     this.playClip('idle', 0.15, 900)
+  }
+
+  public playShiftBoom() {
+    this.playUiTick()
   }
 
   public playLaunchWhoosh() {
