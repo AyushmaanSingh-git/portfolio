@@ -137,6 +137,7 @@ export function HorizontalReel({
 
   const stopIdxRef = useRef(0)
   const prevProgressRef = useRef(0)
+  const ignitionScrollFiredRef = useRef(false)
   const lastStepTimeRef = useRef(0)
   const lastWheelDirRef = useRef<1 | -1 | 0>(0)
   const scrollAccumRef = useRef(0)
@@ -322,8 +323,15 @@ export function HorizontalReel({
 
       // Context-matched audio ONLY moving forward — scrolling back stays completely quiet
       // (no gear sound, no rev, no ignition on reverse!).
-      if (opts?.forceIgnition || (from === 0 && movingForward)) {
-        synthRadio.playIgnition({ force: opts?.forceIgnition })
+      // Scroll ignition fires strictly ONCE per page load; View work button can still trigger it.
+      if (opts?.forceIgnition) {
+        ignitionScrollFiredRef.current = true
+        synthRadio.playIgnition({ force: true })
+      } else if (from === 0 && movingForward && !ignitionScrollFiredRef.current) {
+        ignitionScrollFiredRef.current = true
+        synthRadio.playIgnition()
+      } else if (from === 0 && movingForward) {
+        synthRadio.playUiTick()
       } else if (movingForward && clamped >= 3 && clamped <= 9) {
         synthRadio.playGearShift(clamped - 3)
       } else if (movingForward && clamped === 11) {
@@ -531,7 +539,8 @@ export function HorizontalReel({
               onClick={() => {
                 const turningOn = !(musicOn || sfxOn)
                 onToggleAllAudio()
-                if (turningOn && stopIdxRef.current === 0) {
+                if (turningOn && stopIdxRef.current === 0 && !ignitionScrollFiredRef.current) {
+                  ignitionScrollFiredRef.current = true
                   synthRadio.playIgnition({ force: true })
                 }
               }}
