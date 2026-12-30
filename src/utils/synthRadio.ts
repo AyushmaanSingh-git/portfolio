@@ -37,7 +37,7 @@ class PortfolioAudioEngine {
   private customObjectUrl: string | null = null
   private customTrackName = CUSTOM_MUSIC_URL ? 'Six Days' : 'Midnight Synth'
   private duckTimer: number | null = null
-  private readonly baseMusicVolume = 0.28
+  private readonly baseMusicVolume = 0.22
 
   private sfxClips: Partial<Record<SfxKey, HTMLAudioElement>> = {}
   private listeners = new Set<(snap: AudioSnapshot) => void>()
@@ -200,11 +200,11 @@ class PortfolioAudioEngine {
   private duckMusic(durationMs = 900) {
     if (!this.musicOn) return
     if (this.customAudio) {
-      this.customAudio.volume = 0.12
+      this.customAudio.volume = 0.1
     } else if (this.ctx && this.masterGain) {
       const now = this.ctx.currentTime
       this.masterGain.gain.cancelScheduledValues(now)
-      this.masterGain.gain.setTargetAtTime(0.24, now, 0.06)
+      this.masterGain.gain.setTargetAtTime(0.2, now, 0.06)
     }
     if (this.duckTimer) window.clearTimeout(this.duckTimer)
     this.duckTimer = window.setTimeout(() => {
@@ -212,7 +212,7 @@ class PortfolioAudioEngine {
       if (this.customAudio) {
         this.customAudio.volume = this.baseMusicVolume
       } else if (this.ctx && this.masterGain) {
-        this.masterGain.gain.setTargetAtTime(0.55, this.ctx.currentTime, 0.18)
+        this.masterGain.gain.setTargetAtTime(0.45, this.ctx.currentTime, 0.18)
       }
     }, durationMs)
   }
@@ -325,24 +325,24 @@ class PortfolioAudioEngine {
     }
   }
 
-  /** Engine cold-start & rev (View work click, turning Audio ON on Hero, or first scroll with SFX ON). */
+  /** Subtle engine cold-start & rev (soft, refined volume). */
   public playIgnition(opts?: { force?: boolean }) {
-    this.playClip('ignition', 0.62, 1800, Boolean(opts?.force))
+    this.playClip('ignition', 0.24, 1500, Boolean(opts?.force))
   }
 
-  /** Crisp throttle-blip / upshift crack for section snaps & gear changes 1st -> 6th. */
+  /** Soft tactile throttle-blip for section snaps & gear changes 1st -> 6th. */
   public playShiftBoom() {
-    this.playClip('shift', 0.48, 850)
+    this.playClip('shift', 0.17, 700)
   }
 
-  /** Deeper pull for Overdrive & Supra MKIV hood reveal. */
+  /** Refined deeper pull for Overdrive & Supra MKIV hood reveal. */
   public playOverdriveRev() {
-    this.playClip('overdrive', 0.56, 1200)
+    this.playClip('overdrive', 0.2, 1000)
   }
 
-  /** Soft engine idle-down settle on Contact. */
+  /** Gentle engine idle-down settle on Contact. */
   public playGearIdle() {
-    this.playClip('idle', 0.42, 1000)
+    this.playClip('idle', 0.15, 900)
   }
 
   public playLaunchWhoosh() {
