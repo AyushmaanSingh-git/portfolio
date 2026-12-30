@@ -106,12 +106,12 @@ export function HeroScene({
       {/* Content */}
       <div className="relative z-10 mt-10 flex flex-1 flex-col items-start justify-center gap-8">
         <div className="space-y-4">
-          <p className="font-mono text-xs text-[#a3a9b8]">Graphic Era · Dehradun</p>
+          <p className="font-mono text-xs text-[#a3a9b8]">Graphic Era · Aspiring AI specialist</p>
           <h1 className="text-[clamp(2.35rem,9vw,3.5rem)] font-medium leading-[1.04] tracking-[-0.03em] text-[#eef0f5]">
             Ayushmaan Singh
           </h1>
           <p className="max-w-sm text-sm leading-relaxed text-[#a3a9b8]">
-            First-year B.Tech CSE student learning C and Python, building small software tools, and shooting vintage Sony CCD cameras.
+            First-year CS student building native Mac apps, zero-dep web games, and whatever fixes my own setup.
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <button
